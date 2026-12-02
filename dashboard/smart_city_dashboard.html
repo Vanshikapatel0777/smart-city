@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart City Lakehouse — Executive Analytics &amp; Pipeline Command</title>
 <style>
-  :root {
-    --background: #0b1120; --card: #131c31; --content: #0f172a; --border: #26344f;
-    --foreground: #f1f5f9; --muted-foreground: #94a3b8; --code-foreground: #7dd3fc;
-    --primary: #38bdf8; --primary-foreground: #082f49;
-    --success: #4ade80; --warning: #fbbf24; --error: #f87171;
-    --chart-1: #38bdf8; --chart-2: #f472b6; --chart-5: #a78bfa;
+  .light-palette {
+    --background: #ffffff; --card: #ffffff; --content: #f6efe2; --border: #dfd3be;
+    --foreground: #000000; --muted-foreground: #3f3f46; --code-foreground: #4c1d95;
+    --primary: #4c1d95; --primary-foreground: #ffffff;
+    --success: #15803d; --warning: #b8860b; --error: #dc2626;
+    --chart-1: #0891b2; --chart-2: #4c1d95; --chart-5: #b8860b;
   }
+  .light-palette h1, .light-palette h2, .light-palette h3 { color: #3b0764; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--background); color: var(--foreground); margin: 0; padding: 0; line-height: 1.5; }
   .max-w-7xl { max-width: 1280px; } .mx-auto { margin-left: auto; margin-right: auto; }
@@ -45,16 +46,16 @@
   .text-\[var\(--foreground\)\] { color: var(--foreground); } .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); } .text-\[var\(--code-foreground\)\] { color: var(--code-foreground); } .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
   .border-\[var\(--border\)\] { border-color: var(--border); } .border-\[var\(--primary\)\] { border-color: var(--primary); } .border-\[var\(--warning\)\] { border-color: var(--warning); } .border-\[var\(--error\)\] { border-color: var(--error); } .border-\[var\(--success\)\] { border-color: var(--success); }
   .divide-y > * + * { border-top: 1px solid var(--border); }
-  .bg-\[color-mix\(in_srgb\,var\(--warning\)_14\%\,transparent\)\] { background: rgba(251, 191, 36, 0.14); }
-  .bg-\[color-mix\(in_srgb\,var\(--success\)_14\%\,transparent\)\] { background: rgba(74, 222, 128, 0.14); }
-  .bg-\[color-mix\(in_srgb\,var\(--primary\)_14\%\,transparent\)\] { background: rgba(56, 189, 248, 0.14); }
-  .bg-\[color-mix\(in_srgb\,var\(--primary\)_12\%\,transparent\)\] { background: rgba(56, 189, 248, 0.12); }
+  .bg-\[color-mix\(in_srgb\,var\(--warning\)_14\%\,transparent\)\] { background: rgba(184, 134, 11, 0.14); }
+  .bg-\[color-mix\(in_srgb\,var\(--success\)_14\%\,transparent\)\] { background: rgba(21, 128, 61, 0.12); }
+  .bg-\[color-mix\(in_srgb\,var\(--primary\)_14\%\,transparent\)\] { background: rgba(76, 29, 149, 0.12); }
+  .bg-\[color-mix\(in_srgb\,var\(--primary\)_12\%\,transparent\)\] { background: rgba(76, 29, 149, 0.10); }
   .text-\[var\(--warning\)\] { color: var(--warning); } .text-\[var\(--success\)\] { color: var(--success); } .text-\[var\(--error\)\] { color: var(--error); } .text-\[var\(--primary\)\] { color: var(--primary); }
   @media (min-width: 640px) { .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); } .lg\:col-span-7 { grid-column: span 7 / span 7; } .lg\:col-span-5 { grid-column: span 5 / span 5; } .lg\:col-span-6 { grid-column: span 6 / span 6; } }
 </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body class="light-palette bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div class="max-w-7xl mx-auto px-4 py-5 space-y-5 min-w-0">
     <!-- Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
@@ -513,7 +514,7 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const fmtNum = n => Number(n).toLocaleString("en-US");
 
 function cssVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#38bdf8";
+  return getComputedStyle(document.body).getPropertyValue(name).trim() || "#0891b2";
 }
 
 function populateLocationFilter() {
