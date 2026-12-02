@@ -6,11 +6,11 @@
   <title>Smart City Lakehouse — Executive Analytics &amp; Pipeline Command</title>
 <style>
   .light-palette {
-    --background: #ffffff; --card: #ffffff; --content: #f6efe2; --border: #dfd3be;
+    --background: #ffffff; --card: #ffffff; --content: #faf6ee; --border: #dfd3be;
     --foreground: #000000; --muted-foreground: #3f3f46; --code-foreground: #4c1d95;
     --primary: #4c1d95; --primary-foreground: #ffffff;
-    --success: #15803d; --warning: #b8860b; --error: #dc2626;
-    --chart-1: #0891b2; --chart-2: #4c1d95; --chart-5: #b8860b;
+    --success: #10b981; --warning: #d97706; --error: #ef4444;
+    --chart-1: #06b6d4; --chart-2: #6d28d9; --chart-5: #f59e0b;
   }
   .light-palette h1, .light-palette h2, .light-palette h3 { color: #3b0764; }
   * { box-sizing: border-box; }
@@ -183,6 +183,27 @@
             <p class="text-xs text-[var(--muted-foreground)]">Average daily vehicles and speeds grouped by rainfall intensity</p>
           </div>
           <div id="rain-tiers" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Daily Corridor Trend + Accident Severity Donut Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div>
+            <h2 class="text-sm font-bold">Daily Corridor Traffic Trend</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Multi-day daily vehicle flow across active sensors from <code class="text-[var(--code-foreground)]">gold_traffic_daily_weather</code></p>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <svg id="svg-daily-trend" class="w-full min-w-[540px]" viewBox="0 0 680 230"></svg>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div>
+            <h2 class="text-sm font-bold">Accident Severity Breakdown</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Proportion of clean <code class="text-[var(--code-foreground)]">silver_accident</code> incidents across High, Medium &amp; Low severity</p>
+          </div>
+          <div id="severity-donut" class="flex flex-wrap items-center gap-4"></div>
         </div>
       </section>
 
@@ -438,10 +459,10 @@ const LINEAGE = [
     notes: "Fixes daily-vs-hourly rainfall grain via gold_traffic_daily_weather; joins strictly on location_id; computes safe try_divide exposure rates."
   },
   {
-    id: "serve", title: "5. SQL & AI/BI Lakeview", badge: "Serving",
-    fqn: "04_Smart_City_SQL_Analysis.sql + smart_city_executive.lvdash.json",
-    cluster: "SQL Warehouse + Serverless v4",
-    notes: "Uses SQL-injection-safe IDENTIFIER(:catalog), QUALIFY window filtering, LATERAL VIEW EXPLODE, CORR, DENSE_RANK, and OPTIMIZE/VACUUM lifecycle."
+    id: "serve", title: "5. SQL, AI/BI & Visuals", badge: "Serving",
+    fqn: "04_Smart_City_SQL_Analysis.sql + 06_Smart_City_Databricks_Visuals.py + smart_city_executive.lvdash.json",
+    cluster: "Databricks SQL + 3-Page AI/BI Dashboard",
+    notes: "Runs IDENTIFIER(:catalog) analytics, QUALIFY, EXPLODE, CORR, DENSE_RANK, 8 Matplotlib notebook charts, and 21-widget AI/BI Lakeview dashboard."
   }
 ];
 
@@ -667,6 +688,8 @@ function renderMobility() {
   const corr = pearson(dRows.map(d => d.total_rainfall_mm), dRows.map(d => d.avg_speed_kmph));
   document.getElementById("corr-pill").textContent = corr === null ? "Insufficient Days" : `Pearson r = ${corr}`;
   renderScatterCanvas(dRows);
+  renderDailyTrendSvg(dRows);
+  renderSeverityDonut(locList);
 
   // 5. Rainfall Tiers
   const tiers = ["No Rain", "Light Rain", "Heavy Rain"].map(t => {
@@ -822,6 +845,102 @@ function renderScatterCanvas(dRows) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
+
+function renderDailyTrendSvg(dRows) {
+  const svg = document.getElementById("svg-daily-trend");
+  if (!dRows.length) {
+    svg.innerHTML = `<text x="340" y="115" text-anchor="middle" fill="var(--muted-foreground)" font-size="13">No daily series rows for current filter</text>`;
+    return;
+  }
+  const W = 680, H = 230, pad = { t: 22, r: 16, b: 32, l: 54 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const dates = [...new Set(dRows.map(d => d.record_date))].sort();
+  const locs = [...new Map(dRows.map(d => [d.location_name, d.location_name])).keys()].sort();
+  const maxV = Math.max(100, ...dRows.map(d => d.total_vehicles));
+  const jewelColors = ["#6d28d9", "#06b6d4", "#f59e0b", "#10b981", "#ef4444", "#a855f7"];
+
+  let out = "";
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (ih * i) / 4;
+    const lbl = Math.round(maxV * (1 - i / 4));
+    out += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />`;
+    out += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="11">${lbl >= 1000 ? (lbl / 1000).toFixed(1) + "k" : lbl}</text>`;
+  }
+
+  const xPos = idx => dates.length > 1 ? pad.l + (idx / (dates.length - 1)) * iw : pad.l + iw / 2;
+  dates.forEach((dt, i) => {
+    if (dates.length <= 7 || i % 2 === 0 || i === dates.length - 1) {
+      out += `<text x="${xPos(i)}" y="${H - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">${esc(dt.slice(5))}</text>`;
+    }
+  });
+
+  locs.forEach((nm, li) => {
+    const color = jewelColors[li % jewelColors.length];
+    const pts = [];
+    dates.forEach((dt, di) => {
+      const rec = dRows.find(d => d.location_name === nm && d.record_date === dt);
+      if (rec) {
+        const cx = xPos(di);
+        const cy = pad.t + ih - (rec.total_vehicles / maxV) * ih;
+        pts.push({ cx, cy });
+      }
+    });
+    if (pts.length > 1) {
+      out += `<polyline fill="none" stroke="${color}" stroke-width="2.4" points="${pts.map(p => `${p.cx},${p.cy}`).join(" ")}" />`;
+    }
+    pts.forEach(p => {
+      out += `<circle cx="${p.cx}" cy="${p.cy}" r="3.4" fill="${color}" stroke="#ffffff" stroke-width="1" />`;
+    });
+    const lx = pad.l + (li % 3) * 205;
+    const ly = li < 3 ? 12 : 24;
+    out += `<circle cx="${lx}" cy="${ly - 3}" r="4" fill="${color}" /><text x="${lx + 8}" y="${ly}" fill="var(--foreground)" font-size="10.5" font-weight="600">${esc(nm)}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+function renderSeverityDonut(locList) {
+  const host = document.getElementById("severity-donut");
+  const hi = locList.reduce((s, l) => s + l.high, 0);
+  const md = locList.reduce((s, l) => s + l.med, 0);
+  const lw = locList.reduce((s, l) => s + l.low, 0);
+  const tot = hi + md + lw;
+  if (!tot) {
+    host.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">No accident events in current selection.</div>`;
+    return;
+  }
+  const slices = [
+    { label: "High Severity", val: hi, color: "#ef4444" },
+    { label: "Medium Severity", val: md, color: "#f59e0b" },
+    { label: "Low Severity", val: lw, color: "#10b981" }
+  ];
+  const r = 56, cx = 84, cy = 84, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = slices.map(sl => {
+    const dash = (sl.val / tot) * circ;
+    const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${sl.color}" stroke-width="24" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" />`;
+    offset += dash;
+    return el;
+  }).join("");
+
+  host.innerHTML = `
+    <svg width="168" height="168" viewBox="0 0 168 168" style="flex-shrink:0">
+      ${arcs}
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#3b0764" font-size="20" font-weight="700">${fmtNum(tot)}</text>
+      <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">Total Crashes</text>
+    </svg>
+    <div class="space-y-2" style="flex:1;min-width:170px">
+      ${slices.map(sl => `
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+          <span class="flex items-center gap-2 font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${sl.color}"></span>
+            ${esc(sl.label)}
+          </span>
+          <span class="font-bold tabular-nums">${sl.val} (${Math.round((sl.val * 100) / tot)}%)</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
 }
 
 function renderPipelineTab() {

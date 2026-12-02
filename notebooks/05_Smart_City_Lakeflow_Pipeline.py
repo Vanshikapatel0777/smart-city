@@ -1,4 +1,10 @@
 # Databricks notebook source
+# MAGIC %md
+# MAGIC # 05 — Smart City Lakeflow Spark Declarative Pipeline (SDP / DLT)
+# MAGIC Declarative `pyspark.pipelines` counterpart to Notebooks 01–03 using `@dp.table`, `@dp.expect_all_or_drop`, and `@dp.materialized_view` for serverless Databricks Workflows → Pipelines.
+
+# COMMAND ----------
+
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
@@ -117,6 +123,41 @@ def silver_weather_sdp():
 
 
 @dp.materialized_view(
+    name="gold_traffic_daily_weather_sdp",
+    comment="Daily matched traffic and weather grain view",
+)
+def gold_traffic_daily_weather_sdp():
+    # Aggregate hourly traffic up to daily grain before joining weather observations
+    traffic_daily = spark.read.table("silver_traffic_sdp").groupBy("location_id", "record_date").agg(
+        F.first("location_name", ignorenulls=True).alias("location_name"),
+        F.sum("vehicle_count").alias("total_vehicles"),
+        F.round(F.avg("avg_speed_kmph"), 2).alias("avg_speed_kmph"),
+    )
+    weather_daily = spark.read.table("silver_weather_sdp").groupBy("location_id", "weather_date").agg(
+        F.round(F.avg("temperature_c"), 2).alias("avg_temperature_c"),
+        F.round(F.sum("rainfall_mm"), 2).alias("total_rainfall_mm"),
+    )
+    return (
+        traffic_daily.alias("t")
+        .join(
+            weather_daily.alias("w"),
+            (F.col("t.location_id") == F.col("w.location_id"))
+            & (F.col("t.record_date") == F.col("w.weather_date")),
+            "left",
+        )
+        .select(
+            F.col("t.location_id"),
+            F.col("t.location_name"),
+            F.col("t.record_date"),
+            F.col("t.total_vehicles"),
+            F.col("t.avg_speed_kmph"),
+            F.col("w.avg_temperature_c"),
+            F.col("w.total_rainfall_mm"),
+        )
+    )
+
+
+@dp.materialized_view(
     name="gold_location_summary_sdp", comment="Location KPIs across traffic, accidents, and weather"
 )
 def gold_location_summary_sdp():
@@ -129,6 +170,7 @@ def gold_location_summary_sdp():
     accidents = spark.read.table("silver_accident_sdp").groupBy("location_id").agg(
         F.count("accident_id").alias("total_accidents"),
         F.sum("casualties").alias("total_casualties"),
+        F.count_if(F.col("severity") == "High").alias("high_severity_accidents"),
     )
     weather = spark.read.table("silver_weather_sdp").groupBy("location_id").agg(
         F.round(F.avg("temperature_c"), 2).alias("avg_temperature_c"),
@@ -139,4 +181,9 @@ def gold_location_summary_sdp():
         .join(weather, "location_id", "left")
         .withColumn("total_accidents", F.coalesce(F.col("total_accidents"), F.lit(0)))
         .withColumn("total_casualties", F.coalesce(F.col("total_casualties"), F.lit(0)))
+        .withColumn("high_severity_accidents", F.coalesce(F.col("high_severity_accidents"), F.lit(0)))
+        .withColumn(
+            "accidents_per_10k_vehicles",
+            F.round(F.try_divide(F.col("total_accidents") * F.lit(10000.0), F.col("total_vehicles")), 2),
+        )
     )

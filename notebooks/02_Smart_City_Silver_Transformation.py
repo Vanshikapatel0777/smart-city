@@ -1,4 +1,10 @@
 # Databricks notebook source
+# MAGIC %md
+# MAGIC # 02 — Smart City Silver Transformation & Quarantine Engine
+# MAGIC Profiles Bronze data quality per domain, parses mixed ISO/slash dates safely via `F.try_to_timestamp`, performs deterministic Window deduplication while preserving null-PK records for quarantine, routes every invalid row into `silver.rejected_*` with full `failed_rules` diagnostics, upserts clean rows idempotently via Delta `MERGE INTO`, and logs telemetry into `ops.pipeline_run_metrics`.
+
+# COMMAND ----------
+
 from datetime import datetime, timezone
 from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
@@ -7,6 +13,73 @@ dbutils.widgets.text("catalog", "workspace", "Unity Catalog")
 catalog = dbutils.widgets.get("catalog").strip()
 run_id = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 spark.sql(f"USE CATALOG {catalog}")
+print(f"[silver] Active catalog={catalog}, run_id={run_id}")
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 1. Exploratory Inspection of Bronze Tables
+# MAGIC Restores full table, schema, count, duplicate, and column-level null profiling prior to Silver cleansing.
+
+# COMMAND ----------
+
+# Inspect Bronze tables currently registered in Unity Catalog
+display(spark.sql(f"SHOW TABLES IN {catalog}.bronze"))
+
+# COMMAND ----------
+
+traffic_bronze = spark.table(f"{catalog}.bronze.bronze_traffic")
+accident_bronze = spark.table(f"{catalog}.bronze.bronze_accident")
+weather_bronze = spark.table(f"{catalog}.bronze.bronze_weather")
+
+traffic_bronze.printSchema()
+accident_bronze.printSchema()
+weather_bronze.printSchema()
+
+# COMMAND ----------
+
+display(traffic_bronze.limit(25))
+
+# COMMAND ----------
+
+display(accident_bronze.limit(25))
+
+# COMMAND ----------
+
+display(weather_bronze.limit(25))
+
+# COMMAND ----------
+
+
+def profile_bronze_dataset(df: DataFrame, pk_col: str, date_col: str, numeric_cols: tuple[str, ...], domain_label: str) -> None:
+    # Compute total rows, unique primary keys, duplicates, per-column NULL audit, and numeric summary
+    total_rows = df.count()
+    distinct_pks = df.select(pk_col).distinct().count()
+    dup_rows = total_rows - distinct_pks
+    print(f"=== {domain_label.upper()} PROFILE ===")
+    print(f"Total Records: {total_rows} | Unique {pk_col}: {distinct_pks} | Duplicates/Null-Key Collisions: {dup_rows}")
+    df.select(*[F.sum(F.col(c).isNull().cast("int")).alias(c) for c in df.columns]).show(truncate=False)
+    df.select(*numeric_cols).describe().show()
+    invalid_dates = df.filter(
+        F.coalesce(
+            F.try_to_timestamp(F.col(date_col).cast("string"), F.lit("yyyy-MM-dd")),
+            F.try_to_timestamp(F.col(date_col).cast("string"), F.lit("dd/MM/yyyy")),
+        ).isNull()
+    ).count()
+    print(f"Unparseable `{date_col}` count: {invalid_dates}\n")
+
+
+profile_bronze_dataset(traffic_bronze, "traffic_id", "record_date", ("hour", "vehicle_count", "avg_speed_kmph"), "traffic")
+profile_bronze_dataset(accident_bronze, "accident_id", "accident_date", ("hour", "casualties"), "accident")
+profile_bronze_dataset(weather_bronze, "weather_id", "weather_date", ("temperature_c", "rainfall_mm"), "weather")
+
+# Check distinct accident severities (spots rogue values such as 'Severe' or blanks before Silver rules run)
+accident_bronze.select("severity").distinct().show()
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 2. Reusable Silver Transformation, Deduplication, Quarantine & Merge Helpers
 
 # COMMAND ----------
 
@@ -94,6 +167,10 @@ def log_run_metrics(ops_table: str, dataset: str, raw_cnt: int, dedup_cnt: int, 
     ensure_delta_table(metrics_df, ops_table, ("dataset", "recorded_at"))
     metrics_df.write.format("delta").mode("append").saveAsTable(ops_table)
 
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 3. Declarative Silver Quality Contracts & Incremental Execution
 
 # COMMAND ----------
 
@@ -191,7 +268,44 @@ for name, spec in SILVER_SPECS.items():
         merge_to_delta(valid_df, silver_table, spec["pk"], spec["cluster_cols"])
 
     log_run_metrics(ops_table, name, raw_count, dedup_count, valid_count, rejected_count)
-    print(f"[silver] {name}: raw={raw_count}, valid={valid_count}, quarantined={rejected_count}")
+    print(f"[silver] {name}: raw={raw_count}, dedup={dedup_count}, valid={valid_count}, quarantined={rejected_count}")
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 4. Post-Load Silver, Quarantine & Observability Audits
+
+# COMMAND ----------
+
+display(spark.sql(f"SHOW TABLES IN {catalog}.silver"))
+print("Clean Silver Row Counts ->",
+      "Traffic:", spark.table(f"{catalog}.silver.silver_traffic").count(),
+      "| Accidents:", spark.table(f"{catalog}.silver.silver_accident").count(),
+      "| Weather:", spark.table(f"{catalog}.silver.silver_weather").count())
+
+# COMMAND ----------
+
+display(spark.table(f"{catalog}.silver.silver_traffic").limit(50))
+
+# COMMAND ----------
+
+display(spark.table(f"{catalog}.silver.rejected_traffic"))
+
+# COMMAND ----------
+
+display(spark.table(f"{catalog}.silver.silver_accident").limit(50))
+
+# COMMAND ----------
+
+display(spark.table(f"{catalog}.silver.rejected_accident"))
+
+# COMMAND ----------
+
+display(spark.table(f"{catalog}.silver.silver_weather").limit(50))
+
+# COMMAND ----------
+
+display(spark.table(f"{catalog}.silver.rejected_weather"))
 
 # COMMAND ----------
 
