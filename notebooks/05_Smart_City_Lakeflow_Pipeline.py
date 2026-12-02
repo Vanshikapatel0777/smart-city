@@ -1,7 +1,8 @@
+# Databricks notebook source
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
-# Pull landing volume from pipeline config so dev and prod stay decoupled
+# Pull landing volume from Lakeflow pipeline configuration so dev and prod stay decoupled
 RAW_VOLUME_PATH = spark.conf.get("raw_volume_path", "/Volumes/workspace/default/raw_files")
 
 TRAFFIC_VALID_RULES = {
@@ -85,7 +86,7 @@ def bronze_weather_sdp():
     )
 
 
-# Declarative expectations drop invalid records automatically and log counts to the event log
+# Declarative expectations drop invalid rows automatically and log metrics to the pipeline event log
 @dp.table(name="silver_traffic_sdp", comment="Validated traffic telemetry")
 @dp.expect_all_or_drop(TRAFFIC_VALID_RULES)
 def silver_traffic_sdp():
@@ -115,9 +116,11 @@ def silver_weather_sdp():
     )
 
 
-@dp.materialized_view(name="gold_location_summary_sdp", comment="Location KPIs across traffic, accidents, and weather")
+@dp.materialized_view(
+    name="gold_location_summary_sdp", comment="Location KPIs across traffic, accidents, and weather"
+)
 def gold_location_summary_sdp():
-    # Materialized views use batch reads over upstream streaming tables for full recomputation
+    # Materialized views read upstream streaming tables in batch for incremental BI refresh
     traffic = spark.read.table("silver_traffic_sdp").groupBy("location_id").agg(
         F.first("location_name", ignorenulls=True).alias("location_name"),
         F.sum("vehicle_count").alias("total_vehicles"),

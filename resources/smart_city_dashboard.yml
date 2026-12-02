@@ -1,8 +1,0 @@
-resources:
-  dashboards:
-    smart_city_executive_dashboard:
-      display_name: "[${bundle.target}] Smart City Mobility & Data Quality"
-      file_path: ../dashboards/smart_city_executive.lvdash.json
-      warehouse_id: ${var.warehouse_id}
-      # Overrides catalog at deploy time so dev and prod query isolated Unity Catalog tables
-      dataset_catalog: ${var.catalog}

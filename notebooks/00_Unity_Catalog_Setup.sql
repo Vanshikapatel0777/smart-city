@@ -14,14 +14,14 @@ CREATE SCHEMA IF NOT EXISTS gold_sdp COMMENT 'Target schema for optional Lakeflo
 
 -- COMMAND ----------
 
--- Managed UC Volumes keep raw drops and Auto Loader checkpoints isolated inside governance boundaries
+-- Managed UC Volumes keep raw CSV drops and Auto Loader checkpoints inside governance boundaries
 CREATE VOLUME IF NOT EXISTS default.raw_files;
 CREATE VOLUME IF NOT EXISTS bronze.raw_files;
 CREATE VOLUME IF NOT EXISTS ops.checkpoints;
 
 -- COMMAND ----------
 
--- Least-privilege governance baseline (replace group principals with your workspace groups before applying)
+-- Least-privilege governance baseline (replace group names with your workspace groups before running)
 -- GRANT USE CATALOG ON CATALOG workspace TO `data_engineers`;
 -- GRANT USE SCHEMA, SELECT ON SCHEMA gold TO `bi_analysts`;
 -- GRANT ALL PRIVILEGES ON SCHEMA bronze TO `data_engineers`;
@@ -29,7 +29,7 @@ CREATE VOLUME IF NOT EXISTS ops.checkpoints;
 -- GRANT ALL PRIVILEGES ON SCHEMA gold TO `data_engineers`;
 -- GRANT USE SCHEMA, SELECT ON SCHEMA ops TO `data_engineers`;
 
--- Optional Unity Catalog tag metadata for discovery and lineage
+-- Optional Unity Catalog tags for discovery and cost/lineage tracking
 ALTER SCHEMA gold SET TAGS ('domain' = 'smart_city', 'tier' = 'curated');
 ALTER SCHEMA silver SET TAGS ('domain' = 'smart_city', 'tier' = 'validated');
 ALTER SCHEMA bronze SET TAGS ('domain' = 'smart_city', 'tier' = 'raw');

@@ -1,7 +1,0 @@
-location_id,location_name,total_vehicles,avg_speed_kmph,total_accidents,total_casualties,high_severity_accidents,medium_severity_accidents,low_severity_accidents,accidents_per_10k_vehicles,avg_temperature_c,total_rainfall_mm
-LOC-01,Downtown Ring Rd,163694,26.65,27,20,8,9,10,1.65,18.7,47.7
-LOC-02,Harbor Bridge,149228,37.56,33,33,12,15,6,2.21,18.84,48.3
-LOC-03,Tech Park Expressway,199998,49.6,17,12,6,6,5,0.85,18.86,47.8
-LOC-04,Central Station Junction,129855,22.04,37,26,7,19,11,2.85,19.09,46.3
-LOC-05,Airport Arterial,158730,52.65,19,21,5,11,3,1.2,19.14,47.8
-LOC-06,Riverside Bypass,111101,42.71,9,6,3,5,1,0.81,18.84,47.8

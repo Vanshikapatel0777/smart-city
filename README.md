@@ -1,50 +1,18 @@
-# Smart City Traffic Lakehouse
+# Smart City Traffic Lakehouse (Databricks Native)
 
-Production-structured Databricks Medallion pipeline analyzing urban traffic, accidents, and weather telemetry.
+End-to-end **Databricks Medallion Lakehouse** pipeline written as **standalone Databricks Notebooks** (import or paste directly into your Databricks Workspace UI or connect via Databricks Git Folders — zero external local setup required).
 
-## Architecture
-- **Unity Catalog Governance (`sql/00_unity_catalog_setup.sql`)**: Isolated `bronze`, `silver`, `gold`, and `ops` schemas with managed Volumes and schema tags.
-- **Incremental Bronze (`notebooks/01_bronze_ingestion.py`)**: Auto Loader (`cloudFiles`) ingestion with explicit schema hints, schema evolution, `_rescued_data`, and `_metadata.file_path` lineage.
-- **Idempotent Silver (`notebooks/02_silver_transformation.py`)**: High-watermark incremental reads, deterministic `Window` deduplication, data-driven quarantine (`silver.rejected_*` with `failed_rules`), Delta `MERGE INTO` upserts with Change Data Feed, and run metrics in `ops.pipeline_run_metrics`.
-- **Grain-Accurate Gold (`notebooks/03_gold_aggregation.py`)**: Five Liquid-Clustered analytical marts separating hourly traffic from daily rainfall grain and joining strictly on `location_id`.
-- **Databricks SQL Analytics (`notebooks/04_sql_analytics.sql`)**: Parameterized SQL (`IDENTIFIER(:catalog)`) featuring `QUALIFY`, `LATERAL VIEW EXPLODE`, Pearson correlation, and `DENSE_RANK`.
-- **Declarative Alternative (`pipelines/smart_city_sdp.py`)**: Lakeflow Spark Declarative Pipeline (`pyspark.pipelines`) counterpart using `@dp.table` and `@dp.expect_all_or_drop`.
-- **Databricks Asset Bundle (`databricks.yml`)**: Multi-target (`dev` / `prod`) serverless workflow orchestration.
-- **Executive Dashboards (`dashboards/` & `dashboard/`)**: Native Databricks AI/BI Lakeview bundle asset (`smart_city_executive.lvdash.json`) plus a standalone interactive HTML command center (`dashboard/smart_city_dashboard.html`).
+## Databricks Architecture
+- **Unity Catalog Governance (`notebooks/00_Unity_Catalog_Setup.sql`)**: Isolated `bronze`, `silver`, `gold`, and `ops` schemas, managed UC Volumes, schema tags, and RBAC `GRANT` template.
+- **Incremental Auto Loader Bronze (`notebooks/01_Smart_City_Bronze_Ingestion.py`)**: Streaming `cloudFiles` CSV ingestion with explicit `schemaHints`, schema evolution (`addNewColumns`), `_rescued_data`, `_metadata.file_path`, `.trigger(availableNow=True)`, and Liquid Clustering (`CLUSTER BY`).
+- **Idempotent Silver & Quarantine (`notebooks/02_Smart_City_Silver_Transformation.py`)**: High-watermark incremental processing, mixed ISO/slash date parsing (`try_to_timestamp`), deterministic `Window` deduplication, multi-rule quarantine logging (`silver.rejected_*` with `failed_rules`), Delta `MERGE INTO` upserts with Change Data Feed, and run metrics in `ops.pipeline_run_metrics`.
+- **Grain-Accurate Gold Marts (`notebooks/03_Smart_City_Gold_Aggregation.py`)**: Five Liquid-Clustered marts resolving the hourly-vs-daily rainfall grain bug (`gold_traffic_daily_weather`), joining strictly on `location_id`, and normalizing risk via `try_divide`.
+- **Databricks SQL Analytics & Delta Maintenance (`notebooks/04_Smart_City_SQL_Analysis.sql`)**: Injection-safe `USE CATALOG IDENTIFIER(:catalog)`, `QUALIFY`, `LATERAL VIEW EXPLODE`, Pearson `CORR`, `DENSE_RANK`, `OPTIMIZE`, `VACUUM RETAIN 168 HOURS`, and `DESCRIBE HISTORY`.
+- **Optional Declarative Pipeline (`notebooks/05_Smart_City_Lakeflow_Pipeline.py`)**: Lakeflow Spark Declarative Pipeline (`pyspark.pipelines`) counterpart using `@dp.table`, `@dp.expect_all_or_drop`, and `@dp.materialized_view`.
+- **Dashboards & Learning Guide**: Native Databricks AI/BI Dashboard definition (`dashboards/smart_city_executive.lvdash.json`), interactive light-mode demo dashboard (`dashboard/smart_city_dashboard.html`), and code customization guide (`docs/code_customization_and_learning_guide.html`).
 
-## Repository Layout
-```text
-smart_city_lakehouse/
-├── databricks.yml
-├── resources/
-│   ├── smart_city_job.yml
-│   ├── smart_city_pipeline.yml
-│   └── smart_city_dashboard.yml
-├── dashboards/
-│   └── smart_city_executive.lvdash.json
-├── dashboard/
-│   └── smart_city_dashboard.html
-├── src/smart_city/
-│   ├── config.py
-│   ├── schemas.py
-│   └── quality.py
-├── notebooks/
-│   ├── 01_bronze_ingestion.py
-│   ├── 02_silver_transformation.py
-│   ├── 03_gold_aggregation.py
-│   └── 04_sql_analytics.sql
-├── pipelines/
-│   └── smart_city_sdp.py
-├── sql/
-│   ├── 00_unity_catalog_setup.sql
-│   └── 01_delta_maintenance.sql
-└── docs/
-    └── code_customization_and_learning_guide.html
-```
-
-## Quickstart (Databricks CLI)
-```bash
-databricks bundle validate -t dev
-databricks bundle deploy -t dev
-databricks bundle run smart_city_etl_job -t dev
-```
+## Run Directly on Databricks
+1. Upload `traffic_data.csv`, `accident_data.csv`, and `weather_data.csv` to your Unity Catalog Volume (`/Volumes/workspace/default/raw_files/`).
+2. Import the `notebooks/` folder into Databricks (**Workspace → Import** or **Git Folders**).
+3. Run notebooks in order: `00` → `01` → `02` → `03` → `04` (or orchestrate them as Tasks in a **Databricks Workflow Job**).
+4. Optional: attach `05_Smart_City_Lakeflow_Pipeline.py` inside **Workflows → Pipelines** to run the declarative Lakeflow version.

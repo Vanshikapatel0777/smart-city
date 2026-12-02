@@ -108,3 +108,27 @@ SELECT
 FROM gold.gold_traffic_hourly
 GROUP BY hour
 ORDER BY hour;
+
+-- COMMAND ----------
+
+-- 7. Delta Lake maintenance: compact Liquid-Clustered files & prune 7-day stale snapshots
+OPTIMIZE bronze.bronze_traffic;
+OPTIMIZE bronze.bronze_accident;
+OPTIMIZE bronze.bronze_weather;
+
+OPTIMIZE silver.silver_traffic;
+OPTIMIZE silver.silver_accident;
+OPTIMIZE silver.silver_weather;
+
+OPTIMIZE gold.gold_traffic_hourly;
+OPTIMIZE gold.gold_traffic_daily_weather;
+OPTIMIZE gold.gold_location_summary;
+
+VACUUM silver.silver_traffic RETAIN 168 HOURS;
+VACUUM silver.silver_accident RETAIN 168 HOURS;
+VACUUM silver.silver_weather RETAIN 168 HOURS;
+
+-- COMMAND ----------
+
+-- Audit recent ACID commits and MERGE statistics on Silver traffic
+DESCRIBE HISTORY silver.silver_traffic LIMIT 10;

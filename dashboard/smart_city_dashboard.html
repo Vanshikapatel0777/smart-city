@@ -277,8 +277,8 @@
       <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
         <h2 class="text-sm font-bold">Using Your Real Databricks Output in This Dashboard</h2>
         <p class="text-xs text-[var(--muted-foreground)]">
-          This dashboard mirrors the exact schemas in <code class="text-[var(--code-foreground)]">dashboards/smart_city_executive.lvdash.json</code> and <code class="text-[var(--code-foreground)]">notebooks/04_sql_analytics.sql</code>.
-          Export <code class="text-[var(--code-foreground)]">gold_traffic_hourly</code> or <code class="text-[var(--code-foreground)]">gold_location_summary</code> as CSV from Databricks SQL and click <strong>Load Databricks CSV</strong> above to visualize real workspace records, or deploy the native Lakeview dashboard via <code class="text-[var(--code-foreground)]">databricks bundle deploy -t dev</code>.
+          This dashboard mirrors the exact schemas in <code class="text-[var(--code-foreground)]">dashboards/smart_city_executive.lvdash.json</code> and <code class="text-[var(--code-foreground)]">notebooks/04_Smart_City_SQL_Analysis.sql</code>.
+          Export <code class="text-[var(--code-foreground)]">gold_traffic_hourly</code> or <code class="text-[var(--code-foreground)]">gold_location_summary</code> as CSV from Databricks SQL and click <strong>Load Databricks CSV</strong> above to visualize real workspace records, or import <code class="text-[var(--code-foreground)]">dashboards/smart_city_executive.lvdash.json</code> directly inside Databricks Workspace → Dashboards.
         </p>
       </section>
       <div id="sql-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
@@ -387,13 +387,13 @@ function generateDemoData() {
   return { hourly, dailyWeather, locAccidents };
 }
 
-let OPS_METRICS = [
+const OPS_METRICS = [
   { dataset: "traffic", run_id: "20261202_060012", raw: 2140, dedup: 2048, valid: 2016, rejected: 32, pass: 98.44 },
   { dataset: "accident", run_id: "20261202_060018", raw: 148, dedup: 144, valid: 138, rejected: 6, pass: 95.83 },
   { dataset: "weather", run_id: "20261202_060024", raw: 92, dedup: 89, valid: 84, rejected: 5, pass: 94.38 }
 ];
 
-let QUARANTINE_RULES = [
+const QUARANTINE_RULES = [
   { rule: "invalid_record_date", dataset: "traffic", count: 14 },
   { rule: "invalid_vehicle_count", dataset: "traffic", count: 9 },
   { rule: "corrupt_rescued_data", dataset: "traffic", count: 5 },
@@ -404,7 +404,7 @@ let QUARANTINE_RULES = [
   { rule: "missing_pk", dataset: "accident", count: 2 }
 ];
 
-let QUARANTINE_SAMPLES = [
+const QUARANTINE_SAMPLES = [
   { ds: "traffic", id: "TRF-90412", snap: "record_date='2026-11-31', hour=18, veh=410", rules: ["invalid_record_date"], file: "traffic_2026_11.csv" },
   { ds: "traffic", id: "TRF-90488", snap: "vehicle_count=-42, avg_speed_kmph=38.5", rules: ["invalid_vehicle_count"], file: "traffic_2026_11.csv" },
   { ds: "traffic", id: "TRF-90501", snap: "_rescued_data='{\"vehicle_count\":\"N/A\"}', hour=27", rules: ["corrupt_rescued_data", "invalid_hour"], file: "traffic_2026_11.csv" },
@@ -439,7 +439,7 @@ const LINEAGE = [
   },
   {
     id: "serve", title: "5. SQL & AI/BI Lakeview", badge: "Serving",
-    fqn: "04_sql_analytics.sql + smart_city_executive.lvdash.json",
+    fqn: "04_Smart_City_SQL_Analysis.sql + smart_city_executive.lvdash.json",
     cluster: "SQL Warehouse + Serverless v4",
     notes: "Uses SQL-injection-safe IDENTIFIER(:catalog), QUALIFY window filtering, LATERAL VIEW EXPLODE, CORR, DENSE_RANK, and OPTIMIZE/VACUUM lifecycle."
   }
@@ -448,7 +448,7 @@ const LINEAGE = [
 const SQL_SNIPPETS = [
   {
     title: "Peak Congestion Hour per Location (QUALIFY)",
-    file: "notebooks/04_sql_analytics.sql",
+    file: "notebooks/04_Smart_City_SQL_Analysis.sql",
     sql: `WITH hourly_totals AS (
     SELECT location_id, location_name, hour,
            SUM(total_vehicles) AS total_vehicles,
@@ -463,7 +463,7 @@ ORDER BY total_vehicles DESC;`
   },
   {
     title: "Rainfall Impact & Pearson Correlation (Matched Daily Grain)",
-    file: "notebooks/04_sql_analytics.sql",
+    file: "notebooks/04_Smart_City_SQL_Analysis.sql",
     sql: `SELECT
     CASE
         WHEN total_rainfall_mm = 0 THEN 'No Rain'
@@ -481,7 +481,7 @@ ORDER BY avg_daily_vehicles DESC;`
   },
   {
     title: "Normalized Accident Risk Leaderboard (DENSE_RANK)",
-    file: "notebooks/04_sql_analytics.sql",
+    file: "notebooks/04_Smart_City_SQL_Analysis.sql",
     sql: `SELECT location_id, location_name, total_vehicles, avg_speed_kmph,
        total_accidents, total_casualties, high_severity_accidents,
        accidents_per_10k_vehicles,
@@ -491,7 +491,7 @@ ORDER BY risk_rank, location_id;`
   },
   {
     title: "Quarantine Root-Cause Breakdown (LATERAL VIEW EXPLODE)",
-    file: "notebooks/04_sql_analytics.sql",
+    file: "notebooks/04_Smart_City_SQL_Analysis.sql",
     sql: `WITH all_rejects AS (
     SELECT 'traffic' AS dataset, failed_rules FROM silver.rejected_traffic
     UNION ALL
@@ -1014,29 +1014,6 @@ populateLocationFilter();
 renderMobility();
 renderPipelineTab();
 renderSqlTab();
-
-(async function hydrateLocalRun() {
-  try {
-    const res = await fetch("../sample_data/output/dashboard_live.json", { cache: "no-store" });
-    if (!res.ok) return;
-    const live = await res.json();
-    if (!live.hourly || !live.hourly.length) return;
-    APP_DATA = {
-      hourly: live.hourly,
-      dailyWeather: live.dailyWeather || [],
-      locAccidents: live.locAccidents || {},
-    };
-    if (Array.isArray(live.opsMetrics)) OPS_METRICS = live.opsMetrics;
-    if (Array.isArray(live.quarantineRules)) QUARANTINE_RULES = live.quarantineRules;
-    if (Array.isArray(live.quarantineSamples)) QUARANTINE_SAMPLES = live.quarantineSamples;
-    const badge = document.getElementById("data-badge");
-    badge.textContent = "Live Local Pipeline Run Loaded (run_local_demo.py)";
-    badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--success)] text-[var(--success)] bg-[color-mix(in_srgb,var(--success)_14%,transparent)]";
-    populateLocationFilter();
-    renderMobility();
-    renderPipelineTab();
-  } catch (_) {}
-})();
 </script>
 </body>
 </html>
