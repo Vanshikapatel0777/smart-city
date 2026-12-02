@@ -1,0 +1,74 @@
+resources:
+  jobs:
+    smart_city_etl_job:
+      name: "[${bundle.target}] Smart City Lakehouse ETL"
+      performance_target: PERFORMANCE_OPTIMIZED
+
+      # Serverless environment keeps job runs independent of fixed cluster IDs
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+
+      tasks:
+        - task_key: setup_unity_catalog
+          notebook_task:
+            notebook_path: ../sql/00_unity_catalog_setup.sql
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+          environment_key: default
+
+        - task_key: bronze_ingestion
+          depends_on:
+            - task_key: setup_unity_catalog
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze_ingestion.py
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+              raw_volume_path: ${var.raw_volume_path}
+              ops_volume_path: ${var.ops_volume_path}
+          environment_key: default
+
+        - task_key: silver_transformation
+          depends_on:
+            - task_key: bronze_ingestion
+          notebook_task:
+            notebook_path: ../notebooks/02_silver_transformation.py
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+              raw_volume_path: ${var.raw_volume_path}
+              ops_volume_path: ${var.ops_volume_path}
+          environment_key: default
+
+        - task_key: gold_aggregation
+          depends_on:
+            - task_key: silver_transformation
+          notebook_task:
+            notebook_path: ../notebooks/03_gold_aggregation.py
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+          environment_key: default
+
+        - task_key: sql_analytics
+          depends_on:
+            - task_key: gold_aggregation
+          notebook_task:
+            notebook_path: ../notebooks/04_sql_analytics.sql
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+          environment_key: default
+
+        - task_key: delta_maintenance
+          depends_on:
+            - task_key: sql_analytics
+          notebook_task:
+            notebook_path: ../sql/01_delta_maintenance.sql
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+          environment_key: default

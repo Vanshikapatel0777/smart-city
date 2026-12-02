@@ -1,0 +1,317 @@
+{
+  "datasets": [
+    {
+      "name": "ds_location_summary",
+      "displayName": "Location Summary KPIs",
+      "query": "SELECT location_id, location_name, total_vehicles, avg_speed_kmph, total_accidents, total_casualties, high_severity_accidents, accidents_per_10k_vehicles, avg_temperature_c, total_rainfall_mm FROM gold.gold_location_summary ORDER BY total_vehicles DESC"
+    },
+    {
+      "name": "ds_traffic_hourly",
+      "displayName": "Hourly Traffic Profile",
+      "query": "SELECT location_id, location_name, record_date, hour, total_vehicles, avg_speed_kmph, reading_count FROM gold.gold_traffic_hourly"
+    },
+    {
+      "name": "ds_daily_weather",
+      "displayName": "Daily Traffic & Weather Impact",
+      "query": "SELECT location_id, location_name, record_date, total_vehicles, avg_speed_kmph, avg_temperature_c, total_rainfall_mm, CASE WHEN total_rainfall_mm = 0 THEN 'No Rain' WHEN total_rainfall_mm <= 5 THEN 'Light Rain' ELSE 'Heavy Rain' END AS rainfall_tier FROM gold.gold_traffic_daily_weather WHERE total_rainfall_mm IS NOT NULL"
+    },
+    {
+      "name": "ds_dq_metrics",
+      "displayName": "Silver Data Quality Metrics",
+      "query": "SELECT dataset, run_id, raw_count, dedup_count, valid_count, rejected_count, pass_rate_pct, recorded_at FROM ops.pipeline_run_metrics QUALIFY ROW_NUMBER() OVER (PARTITION BY dataset ORDER BY recorded_at DESC) = 1"
+    },
+    {
+      "name": "ds_quarantine_reasons",
+      "displayName": "Quarantine Failure Breakdown",
+      "query": "WITH all_rejects AS (SELECT 'traffic' AS dataset, failed_rules FROM silver.rejected_traffic UNION ALL SELECT 'accident' AS dataset, failed_rules FROM silver.rejected_accident UNION ALL SELECT 'weather' AS dataset, failed_rules FROM silver.rejected_weather) SELECT dataset, rule_name, COUNT(*) AS failed_rows FROM all_rejects LATERAL VIEW EXPLODE(failed_rules) exploded AS rule_name GROUP BY dataset, rule_name ORDER BY failed_rows DESC"
+    }
+  ],
+  "pages": [
+    {
+      "name": "page_mobility_safety",
+      "displayName": "Mobility & Safety Command",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_total_vehicles",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_location_summary",
+                  "fields": [
+                    {
+                      "name": "sum(total_vehicles)",
+                      "expression": "SUM(`total_vehicles`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_vehicles)",
+                  "displayName": "Total Vehicles Tracked"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Vehicles"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 2, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi_avg_speed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_location_summary",
+                  "fields": [
+                    {
+                      "name": "avg(avg_speed_kmph)",
+                      "expression": "ROUND(AVG(`avg_speed_kmph`), 2)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(avg_speed_kmph)",
+                  "displayName": "City Avg Speed (km/h)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Speed (km/h)"
+              }
+            }
+          },
+          "position": { "x": 2, "y": 0, "width": 2, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_accidents",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_location_summary",
+                  "fields": [
+                    {
+                      "name": "sum(total_accidents)",
+                      "expression": "SUM(`total_accidents`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_accidents)",
+                  "displayName": "Total Accidents"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Accidents"
+              }
+            }
+          },
+          "position": { "x": 4, "y": 0, "width": 2, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "chart_hourly_congestion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_traffic_hourly",
+                  "fields": [
+                    { "name": "hour", "expression": "`hour`" },
+                    { "name": "sum(total_vehicles)", "expression": "SUM(`total_vehicles`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": { "fieldName": "hour", "scale": { "type": "categorical" }, "displayName": "Hour of Day" },
+                "y": { "fieldName": "sum(total_vehicles)", "scale": { "type": "quantitative" }, "displayName": "Vehicles" }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "24-Hour City Congestion Volume"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 3, "width": 3, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart_risk_by_location",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_location_summary",
+                  "fields": [
+                    { "name": "location_name", "expression": "`location_name`" },
+                    { "name": "accidents_per_10k_vehicles", "expression": "`accidents_per_10k_vehicles`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": { "fieldName": "accidents_per_10k_vehicles", "scale": { "type": "quantitative" }, "displayName": "Accidents per 10k Vehicles" },
+                "y": { "fieldName": "location_name", "scale": { "type": "categorical" }, "displayName": "Location" }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Normalized Accident Exposure by Location"
+              }
+            }
+          },
+          "position": { "x": 3, "y": 3, "width": 3, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart_weather_speed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_daily_weather",
+                  "fields": [
+                    { "name": "rainfall_tier", "expression": "`rainfall_tier`" },
+                    { "name": "avg(avg_speed_kmph)", "expression": "ROUND(AVG(`avg_speed_kmph`), 2)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": { "fieldName": "rainfall_tier", "scale": { "type": "categorical" }, "displayName": "Rainfall Tier" },
+                "y": { "fieldName": "avg(avg_speed_kmph)", "scale": { "type": "quantitative" }, "displayName": "Avg Speed (km/h)" }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average Daily Speed by Rainfall Intensity"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 9, "width": 6, "height": 5 }
+        }
+      ]
+    },
+    {
+      "name": "page_dq_observability",
+      "displayName": "Data Quality & Quarantine",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "tbl_dq_metrics",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dq_metrics",
+                  "fields": [
+                    { "name": "dataset", "expression": "`dataset`" },
+                    { "name": "raw_count", "expression": "`raw_count`" },
+                    { "name": "valid_count", "expression": "`valid_count`" },
+                    { "name": "rejected_count", "expression": "`rejected_count`" },
+                    { "name": "pass_rate_pct", "expression": "`pass_rate_pct`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  { "fieldName": "dataset", "displayName": "Dataset" },
+                  { "fieldName": "raw_count", "displayName": "Raw Rows" },
+                  { "fieldName": "valid_count", "displayName": "Valid Rows" },
+                  { "fieldName": "rejected_count", "displayName": "Quarantined" },
+                  { "fieldName": "pass_rate_pct", "displayName": "Pass Rate (%)" }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Latest Silver Batch Observability"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 3, "height": 5 }
+        },
+        {
+          "widget": {
+            "name": "chart_quarantine_rules",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quarantine_reasons",
+                  "fields": [
+                    { "name": "rule_name", "expression": "`rule_name`" },
+                    { "name": "failed_rows", "expression": "`failed_rows`" },
+                    { "name": "dataset", "expression": "`dataset`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": { "fieldName": "failed_rows", "scale": { "type": "quantitative" }, "displayName": "Quarantined Rows" },
+                "y": { "fieldName": "rule_name", "scale": { "type": "categorical" }, "displayName": "DQ Rule Violated" },
+                "color": { "fieldName": "dataset", "scale": { "type": "categorical" }, "displayName": "Dataset" }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top Quarantine Rule Violations"
+              }
+            }
+          },
+          "position": { "x": 3, "y": 0, "width": 3, "height": 5 }
+        }
+      ]
+    }
+  ]
+}

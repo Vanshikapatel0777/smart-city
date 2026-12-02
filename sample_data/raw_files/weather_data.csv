@@ -1,0 +1,86 @@
+weather_id,location_id,location_name,weather_date,temperature_c,rainfall_mm
+W-8001,LOC-01,Downtown Ring Rd,2026-11-19,17.6,0.0
+W-8002,LOC-02,Harbor Bridge,2026-11-19,18.0,0.0
+W-8003,LOC-03,Tech Park Expressway,2026-11-19,17.4,0.0
+W-8004,LOC-04,Central Station Junction,2026-11-19,18.0,0.0
+W-8005,LOC-05,Airport Arterial,2026-11-19,18.8,0.0
+W-8006,LOC-06,Riverside Bypass,2026-11-19,18.5,0.0
+W-8007,LOC-01,Downtown Ring Rd,2026-11-20,18.3,0.0
+W-8008,LOC-02,Harbor Bridge,2026-11-20,19.4,0.0
+W-8009,LOC-03,Tech Park Expressway,2026-11-20,19.7,0.0
+W-8010,LOC-04,Central Station Junction,2026-11-20,19.4,0.0
+W-8011,LOC-05,Airport Arterial,2026-11-20,19.5,0.0
+W-8012,LOC-06,Riverside Bypass,2026-11-20,19.4,0.0
+W-8013,LOC-01,Downtown Ring Rd,2026-11-21,20.2,0.0
+W-8014,LOC-02,Harbor Bridge,2026-11-21,18.9,0.0
+W-8015,LOC-03,Tech Park Expressway,2026-11-21,20.4,0.0
+W-8016,LOC-04,Central Station Junction,2026-11-21,20.8,0.0
+W-8017,LOC-05,Airport Arterial,2026-11-21,20.5,0.0
+W-8018,LOC-06,Riverside Bypass,2026-11-21,20.8,0.0
+W-8019,LOC-01,Downtown Ring Rd,2026-11-22,18.5,7.5
+W-8020,LOC-02,Harbor Bridge,2026-11-22,18.2,8.3
+W-8021,LOC-03,Tech Park Expressway,2026-11-22,17.9,8.4
+W-8022,LOC-04,Central Station Junction,2026-11-22,18.4,7.5
+W-8023,LOC-05,Airport Arterial,2026-11-22,17.9,7.7
+W-8024,LOC-06,Riverside Bypass,2026-11-22,17.4,8.4
+W-8025,LOC-01,Downtown Ring Rd,2026-11-23,21.8,0.0
+W-8026,LOC-02,Harbor Bridge,2026-11-23,20.7,0.0
+W-8027,LOC-03,Tech Park Expressway,2026-11-23,21.6,0.0
+W-8028,LOC-04,Central Station Junction,2026-11-23,21.6,0.0
+W-8029,LOC-05,Airport Arterial,2026-11-23,22.4,0.0
+W-8030,LOC-06,Riverside Bypass,2026-11-23,21.9,0.0
+W-8031,LOC-01,Downtown Ring Rd,2026-11-24,15.2,8.9
+W-8032,LOC-02,Harbor Bridge,2026-11-24,15.6,9.5
+W-8033,LOC-03,Tech Park Expressway,2026-11-24,15.4,8.6
+W-8034,LOC-04,Central Station Junction,2026-11-24,15.0,10.0
+W-8035,LOC-05,Airport Arterial,2026-11-24,15.7,8.7
+W-8036,LOC-06,Riverside Bypass,2026-11-24,16.5,9.2
+W-8037,LOC-01,Downtown Ring Rd,2026-11-25,17.2,15.4
+W-8038,LOC-02,Harbor Bridge,2026-11-25,15.7,15.2
+W-8039,LOC-03,Tech Park Expressway,2026-11-25,16.0,13.5
+W-8040,LOC-04,Central Station Junction,2026-11-25,15.7,14.1
+W-8041,LOC-05,Airport Arterial,2026-11-25,15.9,15.8
+W-8042,LOC-06,Riverside Bypass,2026-11-25,15.6,15.5
+W-8043,LOC-01,Downtown Ring Rd,2026-11-26,19.8,0.0
+W-8044,LOC-02,Harbor Bridge,2026-11-26,18.9,0.0
+W-8045,LOC-03,Tech Park Expressway,2026-11-26,18.8,0.0
+W-8046,LOC-04,Central Station Junction,2026-11-26,18.9,0.0
+W-8047,LOC-05,Airport Arterial,2026-11-26,19.2,0.0
+W-8048,LOC-06,Riverside Bypass,2026-11-26,20.0,0.0
+W-8049,LOC-01,Downtown Ring Rd,2026-11-27,20.0,1.3
+W-8050,LOC-02,Harbor Bridge,2026-11-27,21.5,1.4
+W-8051,LOC-03,Tech Park Expressway,2026-11-27,21.4,2.7
+W-8052,LOC-04,Central Station Junction,2026-11-27,21.7,2.1
+W-8053,LOC-05,Airport Arterial,2026-11-27,20.6,3.0
+W-8054,LOC-06,Riverside Bypass,2026-11-27,20.5,1.5
+W-8055,LOC-01,Downtown Ring Rd,2026-11-28,18.7,8.9
+W-8056,LOC-02,Harbor Bridge,2026-11-28,19.6,9.6
+W-8057,LOC-03,Tech Park Expressway,2026-11-28,19.1,9.9
+W-8058,LOC-04,Central Station Junction,2026-11-28,18.5,7.6
+W-8059,LOC-05,Airport Arterial,2026-11-28,18.7,8.7
+W-8060,LOC-06,Riverside Bypass,2026-11-28,18.7,7.4
+W-8061,LOC-01,Downtown Ring Rd,2026-11-29,17.5,0.0
+W-8062,LOC-02,Harbor Bridge,2026-11-29,18.3,0.0
+W-8063,LOC-03,Tech Park Expressway,2026-11-29,17.7,0.0
+W-8064,LOC-04,Central Station Junction,2026-11-29,18.8,0.0
+W-8065,LOC-05,Airport Arterial,2026-11-29,18.8,0.0
+W-8066,LOC-06,Riverside Bypass,2026-11-29,18.6,0.0
+W-8067,LOC-01,Downtown Ring Rd,2026-11-30,16.2,5.7
+W-8068,LOC-02,Harbor Bridge,2026-11-30,18.2,4.3
+W-8069,LOC-03,Tech Park Expressway,2026-11-30,18.1,4.7
+W-8070,LOC-04,Central Station Junction,2026-11-30,18.8,5.0
+W-8071,LOC-05,Airport Arterial,2026-11-30,19.5,3.9
+W-8072,LOC-06,Riverside Bypass,2026-11-30,16.8,5.8
+W-8073,LOC-01,Downtown Ring Rd,2026-12-01,20.4,0.0
+W-8074,LOC-02,Harbor Bridge,2026-12-01,20.5,0.0
+W-8075,LOC-03,Tech Park Expressway,2026-12-01,20.5,0.0
+W-8076,LOC-04,Central Station Junction,2026-12-01,20.6,0.0
+W-8077,LOC-05,Airport Arterial,2026-12-01,19.5,0.0
+W-8078,LOC-06,Riverside Bypass,2026-12-01,18.9,0.0
+W-8079,LOC-01,Downtown Ring Rd,2026-12-02,20.4,0.0
+W-8080,LOC-02,Harbor Bridge,2026-12-02,20.3,0.0
+W-8081,LOC-03,Tech Park Expressway,2026-12-02,20.0,0.0
+W-8082,LOC-04,Central Station Junction,2026-12-02,21.1,0.0
+W-8083,LOC-05,Airport Arterial,2026-12-02,21.0,0.0
+W-8084,LOC-06,Riverside Bypass,2026-12-02,20.1,0.0
+W-BAD1,LOC-05,Airport Arterial,2026-11-23,99.5,-2.0

@@ -1,0 +1,37 @@
+bundle:
+  name: smart_city_lakehouse
+
+include:
+  - resources/*.yml
+
+# Parameterized across targets so notebooks never hardcode catalogs or volume paths
+variables:
+  catalog:
+    description: Target Unity Catalog name
+    default: workspace
+  raw_volume_path:
+    description: Landing volume path for raw CSV drops
+    default: /Volumes/workspace/default/raw_files
+  ops_volume_path:
+    description: Volume path for Auto Loader checkpoints and schemas
+    default: /Volumes/workspace/ops/checkpoints
+  sdp_schema:
+    description: Target schema for the optional Lakeflow declarative pipeline
+    default: gold_sdp
+  warehouse_id:
+    description: Databricks SQL Warehouse ID powering the AI/BI Lakeview dashboard
+    default: "replace_with_sql_warehouse_id"
+
+targets:
+  # Dev isolates runs in workspace catalog without strict production locks
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    variables:
+      catalog: smart_city_prod
+      raw_volume_path: /Volumes/smart_city_prod/bronze/raw_files
+      ops_volume_path: /Volumes/smart_city_prod/ops/checkpoints
+      sdp_schema: gold

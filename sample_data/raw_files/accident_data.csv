@@ -1,0 +1,145 @@
+accident_id,location_id,location_name,accident_date,hour,severity,casualties
+A-5001,LOC-01,Downtown Ring Rd,2026-11-19,9,Low,0
+A-5002,LOC-01,Downtown Ring Rd,2026-11-19,12,High,2
+A-5003,LOC-02,Harbor Bridge,2026-11-19,21,Low,0
+A-5004,LOC-05,Airport Arterial,2026-11-19,20,Medium,0
+A-5005,LOC-06,Riverside Bypass,2026-11-19,11,Medium,0
+A-5006,LOC-01,Downtown Ring Rd,2026-11-20,15,Low,0
+A-5007,LOC-01,Downtown Ring Rd,2026-11-20,17,Medium,1
+A-5008,LOC-02,Harbor Bridge,2026-11-20,6,Medium,1
+A-5009,LOC-02,Harbor Bridge,2026-11-20,17,Medium,0
+A-5010,LOC-02,Harbor Bridge,2026-11-20,19,Low,0
+A-5011,LOC-03,Tech Park Expressway,2026-11-20,12,Medium,0
+A-5012,LOC-04,Central Station Junction,2026-11-20,9,High,3
+A-5013,LOC-04,Central Station Junction,2026-11-20,12,Medium,1
+A-5014,LOC-05,Airport Arterial,2026-11-20,11,Low,0
+A-5015,LOC-01,Downtown Ring Rd,2026-11-21,7,Low,0
+A-5016,LOC-02,Harbor Bridge,2026-11-21,8,High,1
+A-5017,LOC-02,Harbor Bridge,2026-11-21,12,Medium,1
+A-5018,LOC-02,Harbor Bridge,2026-11-21,13,Medium,0
+A-5019,LOC-02,Harbor Bridge,2026-11-21,16,Low,0
+A-5020,LOC-04,Central Station Junction,2026-11-21,8,Low,0
+A-5021,LOC-04,Central Station Junction,2026-11-21,12,Medium,0
+A-5022,LOC-04,Central Station Junction,2026-11-21,13,Medium,0
+A-5023,LOC-04,Central Station Junction,2026-11-21,15,High,3
+A-5024,LOC-05,Airport Arterial,2026-11-21,9,Medium,1
+A-5025,LOC-05,Airport Arterial,2026-11-21,12,Medium,1
+A-5026,LOC-06,Riverside Bypass,2026-11-21,16,Medium,0
+A-5027,LOC-01,Downtown Ring Rd,2026-11-22,0,Low,0
+A-5028,LOC-01,Downtown Ring Rd,2026-11-22,10,Medium,0
+A-5029,LOC-01,Downtown Ring Rd,2026-11-22,17,High,3
+A-5030,LOC-02,Harbor Bridge,2026-11-22,14,Low,0
+A-5031,LOC-02,Harbor Bridge,2026-11-22,15,Medium,1
+A-5032,LOC-02,Harbor Bridge,2026-11-22,17,High,2
+A-5033,LOC-03,Tech Park Expressway,2026-11-22,11,Medium,1
+A-5034,LOC-03,Tech Park Expressway,2026-11-22,15,High,2
+A-5035,LOC-04,Central Station Junction,2026-11-22,12,High,2
+A-5036,LOC-04,Central Station Junction,2026-11-22,18,Medium,0
+A-5037,LOC-05,Airport Arterial,2026-11-22,11,High,2
+A-5038,LOC-06,Riverside Bypass,2026-11-22,9,Medium,0
+A-5039,LOC-01,Downtown Ring Rd,2026-11-23,12,Medium,0
+A-5040,LOC-01,Downtown Ring Rd,2026-11-23,15,High,1
+A-5041,LOC-01,Downtown Ring Rd,2026-11-23,18,Medium,1
+A-5042,LOC-01,Downtown Ring Rd,2026-11-23,19,Low,0
+A-5043,LOC-02,Harbor Bridge,2026-11-23,1,Medium,0
+A-5044,LOC-02,Harbor Bridge,2026-11-23,14,High,2
+A-5045,LOC-02,Harbor Bridge,2026-11-23,19,Medium,1
+A-5046,LOC-03,Tech Park Expressway,2026-11-23,3,Low,0
+A-5047,LOC-03,Tech Park Expressway,2026-11-23,17,High,2
+A-5048,LOC-03,Tech Park Expressway,2026-11-23,19,High,1
+A-5049,LOC-03,Tech Park Expressway,2026-11-23,22,Low,0
+A-5050,LOC-04,Central Station Junction,2026-11-23,8,Low,0
+A-5051,LOC-04,Central Station Junction,2026-11-23,12,Medium,0
+A-5052,LOC-05,Airport Arterial,2026-11-23,0,Medium,1
+A-5053,LOC-05,Airport Arterial,2026-11-23,15,Low,0
+A-5054,LOC-06,Riverside Bypass,2026-11-23,8,Low,0
+A-5055,LOC-01,Downtown Ring Rd,2026-11-24,4,Medium,1
+A-5056,LOC-02,Harbor Bridge,2026-11-24,17,Medium,1
+A-5057,LOC-02,Harbor Bridge,2026-11-24,21,Low,0
+A-5058,LOC-03,Tech Park Expressway,2026-11-24,10,Low,0
+A-5059,LOC-03,Tech Park Expressway,2026-11-24,22,Medium,0
+A-5060,LOC-04,Central Station Junction,2026-11-24,1,Low,0
+A-5061,LOC-04,Central Station Junction,2026-11-24,5,High,3
+A-5062,LOC-04,Central Station Junction,2026-11-24,11,High,3
+A-5063,LOC-04,Central Station Junction,2026-11-24,18,Low,0
+A-5064,LOC-04,Central Station Junction,2026-11-24,22,Low,0
+A-5065,LOC-05,Airport Arterial,2026-11-24,9,High,3
+A-5066,LOC-01,Downtown Ring Rd,2026-11-25,9,Low,0
+A-5067,LOC-01,Downtown Ring Rd,2026-11-25,12,Medium,1
+A-5068,LOC-01,Downtown Ring Rd,2026-11-25,13,Medium,1
+A-5069,LOC-02,Harbor Bridge,2026-11-25,0,Medium,0
+A-5070,LOC-03,Tech Park Expressway,2026-11-25,19,Medium,0
+A-5071,LOC-04,Central Station Junction,2026-11-25,8,Low,0
+A-5072,LOC-04,Central Station Junction,2026-11-25,11,Low,0
+A-5073,LOC-04,Central Station Junction,2026-11-25,16,Medium,1
+A-5074,LOC-04,Central Station Junction,2026-11-25,17,Low,0
+A-5075,LOC-05,Airport Arterial,2026-11-25,19,Medium,1
+A-5076,LOC-02,Harbor Bridge,2026-11-26,1,Medium,1
+A-5077,LOC-02,Harbor Bridge,2026-11-26,12,Medium,0
+A-5078,LOC-02,Harbor Bridge,2026-11-26,18,High,1
+A-5079,LOC-03,Tech Park Expressway,2026-11-26,19,Low,0
+A-5080,LOC-04,Central Station Junction,2026-11-26,14,Medium,0
+A-5081,LOC-05,Airport Arterial,2026-11-26,8,Medium,1
+A-5082,LOC-06,Riverside Bypass,2026-11-26,10,High,1
+A-5083,LOC-01,Downtown Ring Rd,2026-11-27,13,High,1
+A-5084,LOC-02,Harbor Bridge,2026-11-27,18,High,1
+A-5085,LOC-04,Central Station Junction,2026-11-27,6,Medium,0
+A-5086,LOC-04,Central Station Junction,2026-11-27,10,Medium,0
+A-5087,LOC-05,Airport Arterial,2026-11-27,7,Medium,0
+A-5088,LOC-05,Airport Arterial,2026-11-27,8,High,3
+A-5089,LOC-06,Riverside Bypass,2026-11-27,5,Medium,0
+A-5090,LOC-01,Downtown Ring Rd,2026-11-28,7,Medium,0
+A-5091,LOC-02,Harbor Bridge,2026-11-28,14,High,1
+A-5092,LOC-02,Harbor Bridge,2026-11-28,17,Low,0
+A-5093,LOC-03,Tech Park Expressway,2026-11-28,11,Medium,0
+A-5094,LOC-03,Tech Park Expressway,2026-11-28,20,High,1
+A-5095,LOC-04,Central Station Junction,2026-11-28,0,Medium,1
+A-5096,LOC-04,Central Station Junction,2026-11-28,2,Medium,1
+A-5097,LOC-04,Central Station Junction,2026-11-28,5,Medium,0
+A-5098,LOC-04,Central Station Junction,2026-11-28,23,Medium,1
+A-5099,LOC-05,Airport Arterial,2026-11-28,18,Medium,1
+A-5100,LOC-01,Downtown Ring Rd,2026-11-29,0,High,2
+A-5101,LOC-01,Downtown Ring Rd,2026-11-29,3,Low,0
+A-5102,LOC-02,Harbor Bridge,2026-11-29,21,High,3
+A-5103,LOC-04,Central Station Junction,2026-11-29,4,Low,0
+A-5104,LOC-04,Central Station Junction,2026-11-29,17,High,1
+A-5105,LOC-04,Central Station Junction,2026-11-29,19,Low,0
+A-5106,LOC-05,Airport Arterial,2026-11-29,17,Medium,0
+A-5107,LOC-06,Riverside Bypass,2026-11-29,7,Medium,1
+A-5108,LOC-01,Downtown Ring Rd,2026-11-30,5,High,2
+A-5109,LOC-01,Downtown Ring Rd,2026-11-30,14,Medium,0
+A-5110,LOC-02,Harbor Bridge,2026-11-30,9,Medium,1
+A-5111,LOC-02,Harbor Bridge,2026-11-30,11,High,2
+A-5112,LOC-02,Harbor Bridge,2026-11-30,15,Medium,1
+A-5113,LOC-02,Harbor Bridge,2026-11-30,18,High,3
+A-5114,LOC-03,Tech Park Expressway,2026-11-30,5,High,3
+A-5115,LOC-04,Central Station Junction,2026-11-30,6,High,1
+A-5116,LOC-05,Airport Arterial,2026-11-30,16,Medium,1
+A-5117,LOC-05,Airport Arterial,2026-11-30,19,Medium,0
+A-5118,LOC-06,Riverside Bypass,2026-11-30,19,High,3
+A-5119,LOC-01,Downtown Ring Rd,2026-12-01,9,High,2
+A-5120,LOC-01,Downtown Ring Rd,2026-12-01,14,Low,0
+A-5121,LOC-01,Downtown Ring Rd,2026-12-01,16,Low,0
+A-5122,LOC-01,Downtown Ring Rd,2026-12-01,20,Low,0
+A-5123,LOC-02,Harbor Bridge,2026-12-01,7,Medium,1
+A-5124,LOC-02,Harbor Bridge,2026-12-01,12,High,2
+A-5125,LOC-02,Harbor Bridge,2026-12-01,17,High,2
+A-5126,LOC-03,Tech Park Expressway,2026-12-01,13,Low,0
+A-5127,LOC-04,Central Station Junction,2026-12-01,10,Low,0
+A-5128,LOC-04,Central Station Junction,2026-12-01,13,Medium,0
+A-5129,LOC-04,Central Station Junction,2026-12-01,17,Medium,1
+A-5130,LOC-04,Central Station Junction,2026-12-01,20,Medium,1
+A-5131,LOC-05,Airport Arterial,2026-12-01,9,Low,0
+A-5132,LOC-06,Riverside Bypass,2026-12-01,4,High,1
+A-5133,LOC-01,Downtown Ring Rd,2026-12-02,9,High,2
+A-5134,LOC-02,Harbor Bridge,2026-12-02,15,High,3
+A-5135,LOC-02,Harbor Bridge,2026-12-02,19,Medium,1
+A-5136,LOC-03,Tech Park Expressway,2026-12-02,9,High,2
+A-5137,LOC-03,Tech Park Expressway,2026-12-02,20,Medium,0
+A-5138,LOC-04,Central Station Junction,2026-12-02,1,Medium,1
+A-5139,LOC-04,Central Station Junction,2026-12-02,13,Medium,1
+A-5140,LOC-04,Central Station Junction,2026-12-02,19,Medium,1
+A-5141,LOC-05,Airport Arterial,2026-12-02,1,High,3
+A-5142,LOC-05,Airport Arterial,2026-12-02,13,High,3
+A-5001,LOC-01,Downtown Ring Rd,2026-11-19,9,Low,0
+A-BAD1,LOC-04,Central Station Junction,2026-11-22,14,Critical,1

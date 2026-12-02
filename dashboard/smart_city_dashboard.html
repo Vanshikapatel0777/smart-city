@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart City Lakehouse — Executive Analytics &amp; Pipeline Command</title>
+<style>
+  :root {
+    --background: #0b1120; --card: #131c31; --content: #0f172a; --border: #26344f;
+    --foreground: #f1f5f9; --muted-foreground: #94a3b8; --code-foreground: #7dd3fc;
+    --primary: #38bdf8; --primary-foreground: #082f49;
+    --success: #4ade80; --warning: #fbbf24; --error: #f87171;
+    --chart-1: #38bdf8; --chart-2: #f472b6; --chart-5: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--background); color: var(--foreground); margin: 0; padding: 0; line-height: 1.5; }
+  .max-w-7xl { max-width: 1280px; } .mx-auto { margin-left: auto; margin-right: auto; }
+  .px-4 { padding-left: 1rem; padding-right: 1rem; } .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .p-5 { padding: 1.25rem; } .p-4 { padding: 1rem; } .p-3\.5 { padding: 0.875rem; } .p-3 { padding: 0.75rem; } .p-2\.5 { padding: 0.625rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; } .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .px-4 { padding-left: 1rem; padding-right: 1rem; } .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; } .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+  .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; } .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .pt-1 { padding-top: 0.25rem; } .mt-1 { margin-top: 0.25rem; } .mr-1 { margin-right: 0.25rem; } .ml-auto { margin-left: auto; }
+  .space-y-5 > * + * { margin-top: 1.25rem; } .space-y-4 > * + * { margin-top: 1rem; } .space-y-3 > * + * { margin-top: 0.75rem; }
+  .space-y-2\.5 > * + * { margin-top: 0.625rem; } .space-y-2 > * + * { margin-top: 0.5rem; } .space-y-1\.5 > * + * { margin-top: 0.375rem; } .space-y-1 > * + * { margin-top: 0.25rem; }
+  .rounded-2xl { border-radius: 1rem; } .rounded-xl { border-radius: 0.75rem; } .rounded-lg { border-radius: 0.5rem; } .rounded-full { border-radius: 9999px; } .rounded-sm { border-radius: 0.125rem; }
+  .border { border: 1px solid var(--border); } .border-t { border-top: 1px solid var(--border); } .border-b { border-bottom: 1px solid var(--border); }
+  .flex { display: flex; } .flex-wrap { flex-wrap: wrap; } .items-center { align-items: center; } .items-start { align-items: flex-start; } .justify-between { justify-content: space-between; }
+  .grid { display: grid; } .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); } .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gap-4 { gap: 1rem; } .gap-3 { gap: 0.75rem; } .gap-2\.5 { gap: 0.625rem; } .gap-2 { gap: 0.5rem; } .gap-1\.5 { gap: 0.375rem; }
+  .w-full { width: 100%; } .max-w-full { max-width: 100%; } .min-w-0 { min-width: 0; } .min-w-\[540px\] { min-width: 540px; }
+  .h-full { height: 100%; } .h-2\.5 { height: 0.625rem; } .h-2 { height: 0.5rem; } .w-2\.5 { width: 0.625rem; }
+  .text-xl { font-size: 1.25rem; line-height: 1.75rem; } .text-sm { font-size: 0.875rem; line-height: 1.25rem; } .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .font-bold { font-weight: 700; } .font-semibold { font-weight: 600; } .font-medium { font-weight: 500; } .font-mono { font-family: ui-monospace, Consolas, monospace; }
+  .uppercase { text-transform: uppercase; } .tabular-nums { font-variant-numeric: tabular-nums; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .overflow-hidden { overflow: hidden; } .overflow-x-auto { overflow-x: auto; } .whitespace-nowrap { white-space: nowrap; } .whitespace-pre { white-space: pre; }
+  .relative { position: relative; } .absolute { position: absolute; } .z-10 { z-index: 10; } .inline-block { display: inline-block; } .hidden { display: none; }
+  .cursor-pointer { cursor: pointer; } .pointer-events-none { pointer-events: none; } .shrink-0 { flex-shrink: 0; }
+  .text-left { text-align: left; } .border-collapse { border-collapse: collapse; }
+  table { width: 100%; border-collapse: collapse; }
+  select { background: var(--background); color: var(--foreground); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.375rem 0.625rem; font-size: 0.75rem; }
+  code { font-family: ui-monospace, Consolas, monospace; }
+  .bg-\[var\(--card\)\] { background: var(--card); } .bg-\[var\(--content\)\] { background: var(--content); } .bg-\[var\(--background\)\] { background: var(--background); } .bg-\[var\(--primary\)\] { background: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); } .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); } .text-\[var\(--code-foreground\)\] { color: var(--code-foreground); } .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border-\[var\(--border\)\] { border-color: var(--border); } .border-\[var\(--primary\)\] { border-color: var(--primary); } .border-\[var\(--warning\)\] { border-color: var(--warning); } .border-\[var\(--error\)\] { border-color: var(--error); } .border-\[var\(--success\)\] { border-color: var(--success); }
+  .divide-y > * + * { border-top: 1px solid var(--border); }
+  .bg-\[color-mix\(in_srgb\,var\(--warning\)_14\%\,transparent\)\] { background: rgba(251, 191, 36, 0.14); }
+  .bg-\[color-mix\(in_srgb\,var\(--success\)_14\%\,transparent\)\] { background: rgba(74, 222, 128, 0.14); }
+  .bg-\[color-mix\(in_srgb\,var\(--primary\)_14\%\,transparent\)\] { background: rgba(56, 189, 248, 0.14); }
+  .bg-\[color-mix\(in_srgb\,var\(--primary\)_12\%\,transparent\)\] { background: rgba(56, 189, 248, 0.12); }
+  .text-\[var\(--warning\)\] { color: var(--warning); } .text-\[var\(--success\)\] { color: var(--success); } .text-\[var\(--error\)\] { color: var(--error); } .text-\[var\(--primary\)\] { color: var(--primary); }
+  @media (min-width: 640px) { .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); } .lg\:col-span-7 { grid-column: span 7 / span 7; } .lg\:col-span-5 { grid-column: span 5 / span 5; } .lg\:col-span-6 { grid-column: span 6 / span 6; } }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 py-5 space-y-5 min-w-0">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight">Smart City Traffic Lakehouse Command</h1>
+            <span id="data-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--warning)] text-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_14%,transparent)]">
+              Simulated Demo Telemetry (Schema-Matched)
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Urban mobility, weather impact correlation, normalized accident exposure, and Silver quarantine observability powered by Databricks Delta &amp; Unity Catalog.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            Load Databricks CSV
+            <input id="csv-upload" type="file" accept=".csv" class="hidden" />
+          </label>
+          <button id="reset-demo" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            Reset Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 pt-1 border-t border-[var(--border)] overflow-x-auto whitespace-nowrap">
+        <button class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" data-tab="mobility">
+          Mobility &amp; Safety Command
+        </button>
+        <button class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-tab="pipeline">
+          Pipeline &amp; Data Quality Observability
+        </button>
+        <button class="nav-tab px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-tab="sql">
+          Databricks SQL &amp; Lakeview Spec
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: MOBILITY & SAFETY -->
+    <main id="tab-mobility" class="space-y-5 min-w-0">
+      <!-- Filter Bar -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          Corridor
+          <select id="f-loc" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
+            <option value="ALL">All 6 Locations</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          Rainfall Tier
+          <select id="f-rain" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
+            <option value="ALL">All Weather</option>
+            <option value="No Rain">No Rain (0 mm)</option>
+            <option value="Light Rain">Light Rain (&le; 5 mm)</option>
+            <option value="Heavy Rain">Heavy Rain (&gt; 5 mm)</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          Time Window
+          <select id="f-window" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
+            <option value="ALL">Full 24 Hours</option>
+            <option value="MORNING">Morning Rush (07:00-10:00)</option>
+            <option value="MIDDAY">Midday (11:00-15:00)</option>
+            <option value="EVENING">Evening Rush (16:00-20:00)</option>
+            <option value="NIGHT">Overnight (21:00-06:00)</option>
+          </select>
+        </label>
+        <span id="filter-meta" class="text-xs text-[var(--muted-foreground)] ml-auto"></span>
+      </section>
+
+      <!-- KPI Strip -->
+      <section id="kpi-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></section>
+
+      <!-- Primary Charts Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 24-Hour Congestion Curve -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">24-Hour Congestion &amp; Speed Profile</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Hourly vehicle volume (bars) vs. average speed km/h (line) from <code class="text-[var(--code-foreground)]">gold_traffic_hourly</code></p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-1)"></span>Vehicles</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></span>Avg Speed</span>
+            </div>
+          </div>
+          <div class="relative w-full overflow-x-auto">
+            <svg id="svg-hourly" class="w-full min-w-[540px]" viewBox="0 0 680 260"></svg>
+            <div id="tip-hourly" class="hidden pointer-events-none absolute z-10 px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] shadow-lg"></div>
+          </div>
+        </div>
+
+        <!-- Normalized Safety Risk Leaderboard -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div>
+            <h2 class="text-sm font-bold">Accident Exposure Leaderboard</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Normalized <code class="text-[var(--code-foreground)]">accidents_per_10k_vehicles</code> with severity mix (<code class="text-[var(--code-foreground)]">DENSE_RANK</code>)</p>
+          </div>
+          <div id="risk-bars" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- Weather Impact + Scatter Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Rainfall vs. Daily Speed Correlation (Matched Daily Grain)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Each point is one location-day in <code class="text-[var(--code-foreground)]">gold_traffic_daily_weather</code></p>
+            </div>
+            <span id="corr-pill" class="px-2.5 py-1 rounded-full text-xs font-bold border border-[var(--primary)] text-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]"></span>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <canvas id="canvas-scatter" width="640" height="230" class="w-full max-w-full"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div>
+            <h2 class="text-sm font-bold">Rainfall Intensity Tier Comparison</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Average daily vehicles and speeds grouped by rainfall intensity</p>
+          </div>
+          <div id="rain-tiers" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Corridor Drilldown Table -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Location KPI Breakdown (<code class="text-[var(--code-foreground)]">gold.gold_location_summary</code>)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any row to filter all charts above to that corridor</p>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)]">Sorted by Risk Rank</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <th class="p-3 font-semibold">Rank</th>
+                <th class="p-3 font-semibold">Location</th>
+                <th class="p-3 font-semibold">Vehicles</th>
+                <th class="p-3 font-semibold">Avg Speed</th>
+                <th class="p-3 font-semibold">Peak Hour</th>
+                <th class="p-3 font-semibold">Accidents</th>
+                <th class="p-3 font-semibold">High Sev.</th>
+                <th class="p-3 font-semibold">Per 10k Veh.</th>
+                <th class="p-3 font-semibold">Total Rain</th>
+              </tr>
+            </thead>
+            <tbody id="loc-table" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: PIPELINE & DATA QUALITY OBSERVABILITY -->
+    <main id="tab-pipeline" class="hidden space-y-5 min-w-0">
+      <section id="ops-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></section>
+
+      <!-- Interactive Medallion Lineage -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold">Interactive Unity Catalog Lakehouse Lineage</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Select any stage to inspect table names, Liquid Clustering keys, and Databricks mechanisms</p>
+        </div>
+        <div id="lineage-nodes" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5"></div>
+        <div id="lineage-detail" class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 text-xs space-y-2"></div>
+      </section>
+
+      <!-- Batch Metrics + Quarantine Breakdown -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Silver Batch Validation (<code class="text-[var(--code-foreground)]">ops.pipeline_run_metrics</code>)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Valid vs. quarantined row volume and pass rate % by dataset</p>
+          </div>
+          <div id="dq-batch-bars" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Quarantine Rule Violations (<code class="text-[var(--code-foreground)]">EXPLODE(failed_rules)</code>)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Top rejected data contracts caught before reaching Silver or Gold</p>
+          </div>
+          <div id="dq-rule-bars" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Sample Quarantined Rows -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-[var(--border)]">
+          <h2 class="text-sm font-bold">Sample Quarantined Records (<code class="text-[var(--code-foreground)]">silver.rejected_*</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Malformed records preserved with explicit <code class="text-[var(--code-foreground)]">failed_rules</code> arrays for root-cause replay</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <th class="p-3 font-semibold">Dataset</th>
+                <th class="p-3 font-semibold">Record ID</th>
+                <th class="p-3 font-semibold">Raw Issue Snapshot</th>
+                <th class="p-3 font-semibold">failed_rules</th>
+                <th class="p-3 font-semibold">Source File</th>
+              </tr>
+            </thead>
+            <tbody id="quarantine-table" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: LIVE DATABRICKS SQL & LAKEVIEW SPEC -->
+    <main id="tab-sql" class="hidden space-y-4 min-w-0">
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <h2 class="text-sm font-bold">Using Your Real Databricks Output in This Dashboard</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          This dashboard mirrors the exact schemas in <code class="text-[var(--code-foreground)]">dashboards/smart_city_executive.lvdash.json</code> and <code class="text-[var(--code-foreground)]">notebooks/04_sql_analytics.sql</code>.
+          Export <code class="text-[var(--code-foreground)]">gold_traffic_hourly</code> or <code class="text-[var(--code-foreground)]">gold_location_summary</code> as CSV from Databricks SQL and click <strong>Load Databricks CSV</strong> above to visualize real workspace records, or deploy the native Lakeview dashboard via <code class="text-[var(--code-foreground)]">databricks bundle deploy -t dev</code>.
+        </p>
+      </section>
+      <div id="sql-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </main>
+  </div>
+
+<script>
+// Deterministic seeded generator for realistic, schema-coherent demo telemetry
+function mulberry32(seed) {
+  return function() {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const LOCATIONS = [
+  { id: "LOC-01", name: "Downtown Ring Rd", baseVol: 540, baseSpeed: 31, accRate: 1.55, sev: [0.30, 0.44, 0.26] },
+  { id: "LOC-02", name: "Harbor Bridge", baseVol: 480, baseSpeed: 42, accRate: 1.85, sev: [0.36, 0.42, 0.22] },
+  { id: "LOC-03", name: "Tech Park Expressway", baseVol: 620, baseSpeed: 54, accRate: 0.72, sev: [0.18, 0.40, 0.42] },
+  { id: "LOC-04", name: "Central Station Junction", baseVol: 430, baseSpeed: 26, accRate: 2.15, sev: [0.33, 0.46, 0.21] },
+  { id: "LOC-05", name: "Airport Arterial", baseVol: 510, baseSpeed: 58, accRate: 0.88, sev: [0.24, 0.38, 0.38] },
+  { id: "LOC-06", name: "Riverside Bypass", baseVol: 340, baseSpeed: 49, accRate: 1.05, sev: [0.20, 0.42, 0.38] }
+];
+
+function generateDemoData() {
+  const rng = mulberry32(20261202);
+  const hourly = [];
+  const dailyWeather = [];
+  const locAccidents = {};
+  LOCATIONS.forEach(l => locAccidents[l.id] = { total: 0, casualties: 0, high: 0, med: 0, low: 0 });
+
+  for (let d = 0; d < 14; d++) {
+    const dt = new Date(Date.UTC(2026, 10, 17 + d));
+    const dateStr = dt.toISOString().slice(0, 10);
+    const isWeekend = (dt.getUTCDay() === 0 || dt.getUTCDay() === 6);
+    // City-wide weather pattern for the day with slight location variance
+    const stormRoll = rng();
+    const dayRainBase = stormRoll < 0.50 ? 0 : (stormRoll < 0.80 ? +(1.2 + rng() * 3.6).toFixed(1) : +(6.0 + rng() * 14.0).toFixed(1));
+
+    for (const loc of LOCATIONS) {
+      const rain = dayRainBase === 0 ? 0 : Math.max(0, +(dayRainBase + (rng() - 0.5) * 2.0).toFixed(1));
+      const rainTier = rain === 0 ? "No Rain" : (rain <= 5 ? "Light Rain" : "Heavy Rain");
+      const temp = +(17 + Math.sin(d / 3) * 4 + (rain > 5 ? -3 : 0) + (rng() - 0.5) * 2).toFixed(1);
+      let dayVeh = 0, daySpeedSum = 0;
+
+      for (let h = 0; h < 24; h++) {
+        const morningPeak = Math.exp(-Math.pow((h - 8.5) / 1.8, 2));
+        const eveningPeak = Math.exp(-Math.pow((h - 17.8) / 2.0, 2));
+        const midday = Math.exp(-Math.pow((h - 13) / 4.5, 2)) * 0.45;
+        const wkFactor = isWeekend ? 0.72 : 1.0;
+        const rainVolFactor = rain === 0 ? 1.0 : (rain <= 5 ? 0.94 : 0.86);
+        const rawVol = loc.baseVol * (0.28 + 0.95 * morningPeak + 1.08 * eveningPeak + midday) * wkFactor * rainVolFactor;
+        const veh = Math.max(40, Math.round(rawVol * (0.90 + rng() * 0.20)));
+
+        const congestionDrop = (morningPeak * 11 + eveningPeak * 13) * (isWeekend ? 0.55 : 1.0);
+        const rainSpeedDrop = rain === 0 ? 0 : Math.min(18, rain * 0.95);
+        const spd = Math.max(12, +(loc.baseSpeed - congestionDrop - rainSpeedDrop + (rng() - 0.5) * 3.2).toFixed(2));
+
+        hourly.push({
+          location_id: loc.id,
+          location_name: loc.name,
+          record_date: dateStr,
+          hour: h,
+          total_vehicles: veh,
+          avg_speed_kmph: spd,
+          rainfall_tier: rainTier,
+          total_rainfall_mm: rain
+        });
+        dayVeh += veh;
+        daySpeedSum += spd;
+      }
+
+      const dayAvgSpd = +(daySpeedSum / 24).toFixed(2);
+      dailyWeather.push({
+        location_id: loc.id,
+        location_name: loc.name,
+        record_date: dateStr,
+        total_vehicles: dayVeh,
+        avg_speed_kmph: dayAvgSpd,
+        avg_temperature_c: temp,
+        total_rainfall_mm: rain,
+        rainfall_tier: rainTier
+      });
+
+      // Accidents scale with volume, rain risk, and corridor baseline
+      const rainRisk = rain > 5 ? 1.45 : (rain > 0 ? 1.18 : 1.0);
+      const expectedAcc = (dayVeh / 10000) * loc.accRate * rainRisk;
+      const dayAcc = Math.floor(expectedAcc) + (rng() < (expectedAcc % 1) ? 1 : 0);
+      for (let a = 0; a < dayAcc; a++) {
+        locAccidents[loc.id].total += 1;
+        const sr = rng();
+        if (sr < loc.sev[0]) {
+          locAccidents[loc.id].high += 1;
+          locAccidents[loc.id].casualties += 1 + (rng() < 0.45 ? 1 : 0);
+        } else if (sr < loc.sev[0] + loc.sev[1]) {
+          locAccidents[loc.id].med += 1;
+          locAccidents[loc.id].casualties += rng() < 0.65 ? 1 : 0;
+        } else {
+          locAccidents[loc.id].low += 1;
+        }
+      }
+    }
+  }
+  return { hourly, dailyWeather, locAccidents };
+}
+
+let OPS_METRICS = [
+  { dataset: "traffic", run_id: "20261202_060012", raw: 2140, dedup: 2048, valid: 2016, rejected: 32, pass: 98.44 },
+  { dataset: "accident", run_id: "20261202_060018", raw: 148, dedup: 144, valid: 138, rejected: 6, pass: 95.83 },
+  { dataset: "weather", run_id: "20261202_060024", raw: 92, dedup: 89, valid: 84, rejected: 5, pass: 94.38 }
+];
+
+let QUARANTINE_RULES = [
+  { rule: "invalid_record_date", dataset: "traffic", count: 14 },
+  { rule: "invalid_vehicle_count", dataset: "traffic", count: 9 },
+  { rule: "corrupt_rescued_data", dataset: "traffic", count: 5 },
+  { rule: "invalid_hour", dataset: "traffic", count: 4 },
+  { rule: "invalid_severity", dataset: "accident", count: 4 },
+  { rule: "invalid_temperature", dataset: "weather", count: 3 },
+  { rule: "missing_location", dataset: "weather", count: 2 },
+  { rule: "missing_pk", dataset: "accident", count: 2 }
+];
+
+let QUARANTINE_SAMPLES = [
+  { ds: "traffic", id: "TRF-90412", snap: "record_date='2026-11-31', hour=18, veh=410", rules: ["invalid_record_date"], file: "traffic_2026_11.csv" },
+  { ds: "traffic", id: "TRF-90488", snap: "vehicle_count=-42, avg_speed_kmph=38.5", rules: ["invalid_vehicle_count"], file: "traffic_2026_11.csv" },
+  { ds: "traffic", id: "TRF-90501", snap: "_rescued_data='{\"vehicle_count\":\"N/A\"}', hour=27", rules: ["corrupt_rescued_data", "invalid_hour"], file: "traffic_2026_11.csv" },
+  { ds: "accident", id: "ACC-1129", snap: "severity='Severe', casualties=1", rules: ["invalid_severity"], file: "accident_2026_11.csv" },
+  { ds: "weather", id: "WTH-3104", snap: "temperature_c=99.9, rainfall_mm=0.0", rules: ["invalid_temperature"], file: "weather_2026_11.csv" }
+];
+
+const LINEAGE = [
+  {
+    id: "raw", title: "1. Raw UC Volume", badge: "Landing Zone",
+    fqn: "/Volumes/<catalog>/default/raw_files/",
+    cluster: "CSV Drops (traffic*.csv, accident*.csv, weather*.csv)",
+    notes: "Governed inside Unity Catalog Volumes; keeps raw files isolated from compute nodes and notebooks."
+  },
+  {
+    id: "bronze", title: "2. Bronze Auto Loader", badge: "cloudFiles",
+    fqn: "<catalog>.bronze.bronze_{traffic,accident,weather}",
+    cluster: "CLUSTER BY (location_id, *_date)",
+    notes: "Incremental stream with trigger(availableNow=True), schemaHints (dates kept STRING), addNewColumns evolution, _rescued_data, and _metadata.file_path."
+  },
+  {
+    id: "silver", title: "3. Silver MERGE + Quarantine", badge: "Idempotent",
+    fqn: "<catalog>.silver.silver_* + rejected_*",
+    cluster: "CLUSTER BY (location_id, *_date) + CDF enabled",
+    notes: "High-watermark incremental read -> mixed-date parsing -> deterministic Window dedup -> multi-rule failed_rules quarantine -> Delta MERGE INTO."
+  },
+  {
+    id: "gold", title: "4. Gold Business Marts", badge: "Grain-Safe",
+    fqn: "<catalog>.gold.gold_* (5 Tables)",
+    cluster: "CLUSTER BY (location_id[, record_date])",
+    notes: "Fixes daily-vs-hourly rainfall grain via gold_traffic_daily_weather; joins strictly on location_id; computes safe try_divide exposure rates."
+  },
+  {
+    id: "serve", title: "5. SQL & AI/BI Lakeview", badge: "Serving",
+    fqn: "04_sql_analytics.sql + smart_city_executive.lvdash.json",
+    cluster: "SQL Warehouse + Serverless v4",
+    notes: "Uses SQL-injection-safe IDENTIFIER(:catalog), QUALIFY window filtering, LATERAL VIEW EXPLODE, CORR, DENSE_RANK, and OPTIMIZE/VACUUM lifecycle."
+  }
+];
+
+const SQL_SNIPPETS = [
+  {
+    title: "Peak Congestion Hour per Location (QUALIFY)",
+    file: "notebooks/04_sql_analytics.sql",
+    sql: `WITH hourly_totals AS (
+    SELECT location_id, location_name, hour,
+           SUM(total_vehicles) AS total_vehicles,
+           ROUND(AVG(avg_speed_kmph), 2) AS avg_speed_kmph
+    FROM gold.gold_traffic_hourly
+    GROUP BY location_id, location_name, hour
+)
+SELECT location_id, location_name, hour AS peak_hour, total_vehicles, avg_speed_kmph
+FROM hourly_totals
+QUALIFY ROW_NUMBER() OVER (PARTITION BY location_id ORDER BY total_vehicles DESC) = 1
+ORDER BY total_vehicles DESC;`
+  },
+  {
+    title: "Rainfall Impact & Pearson Correlation (Matched Daily Grain)",
+    file: "notebooks/04_sql_analytics.sql",
+    sql: `SELECT
+    CASE
+        WHEN total_rainfall_mm = 0 THEN 'No Rain'
+        WHEN total_rainfall_mm <= 5 THEN 'Light Rain'
+        ELSE 'Heavy Rain'
+    END AS rainfall_tier,
+    COUNT(*) AS observed_days,
+    ROUND(AVG(total_vehicles), 2) AS avg_daily_vehicles,
+    ROUND(AVG(avg_speed_kmph), 2) AS avg_speed_kmph,
+    ROUND(CORR(total_rainfall_mm, avg_speed_kmph), 3) AS rain_speed_corr
+FROM gold.gold_traffic_daily_weather
+WHERE total_rainfall_mm IS NOT NULL
+GROUP BY 1
+ORDER BY avg_daily_vehicles DESC;`
+  },
+  {
+    title: "Normalized Accident Risk Leaderboard (DENSE_RANK)",
+    file: "notebooks/04_sql_analytics.sql",
+    sql: `SELECT location_id, location_name, total_vehicles, avg_speed_kmph,
+       total_accidents, total_casualties, high_severity_accidents,
+       accidents_per_10k_vehicles,
+       DENSE_RANK() OVER (ORDER BY accidents_per_10k_vehicles DESC) AS risk_rank
+FROM gold.gold_location_summary
+ORDER BY risk_rank, location_id;`
+  },
+  {
+    title: "Quarantine Root-Cause Breakdown (LATERAL VIEW EXPLODE)",
+    file: "notebooks/04_sql_analytics.sql",
+    sql: `WITH all_rejects AS (
+    SELECT 'traffic' AS dataset, failed_rules FROM silver.rejected_traffic
+    UNION ALL
+    SELECT 'accident' AS dataset, failed_rules FROM silver.rejected_accident
+    UNION ALL
+    SELECT 'weather' AS dataset, failed_rules FROM silver.rejected_weather
+)
+SELECT dataset, rule_name, COUNT(*) AS failed_rows
+FROM all_rejects
+LATERAL VIEW EXPLODE(failed_rules) exploded AS rule_name
+GROUP BY dataset, rule_name
+ORDER BY failed_rows DESC;`
+  }
+];
+
+let APP_DATA = generateDemoData();
+let activeLineage = "silver";
+
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmtNum = n => Number(n).toLocaleString("en-US");
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#38bdf8";
+}
+
+function populateLocationFilter() {
+  const sel = document.getElementById("f-loc");
+  const current = sel.value;
+  const uniqueLocs = [...new Map(APP_DATA.hourly.map(r => [r.location_id, r.location_name])).entries()];
+  sel.innerHTML = `<option value="ALL">All ${uniqueLocs.length} Locations</option>`;
+  uniqueLocs.forEach(([id, nm]) => sel.insertAdjacentHTML("beforeend", `<option value="${esc(id)}">${esc(id)} — ${esc(nm)}</option>`));
+  if ([...sel.options].some(o => o.value === current)) sel.value = current;
+}
+
+function inTimeWindow(hour, win) {
+  if (win === "ALL") return true;
+  if (win === "MORNING") return hour >= 7 && hour <= 10;
+  if (win === "MIDDAY") return hour >= 11 && hour <= 15;
+  if (win === "EVENING") return hour >= 16 && hour <= 20;
+  return hour >= 21 || hour <= 6;
+}
+
+function pearson(xs, ys) {
+  const n = xs.length;
+  if (n < 3) return null;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++) {
+    const a = xs[i] - mx, b = ys[i] - my;
+    num += a * b; dx += a * a; dy += b * b;
+  }
+  const den = Math.sqrt(dx * dy);
+  return den === 0 ? 0 : +(num / den).toFixed(3);
+}
+
+function renderMobility() {
+  const fLoc = document.getElementById("f-loc").value;
+  const fRain = document.getElementById("f-rain").value;
+  const fWin = document.getElementById("f-window").value;
+
+  const hRows = APP_DATA.hourly.filter(r =>
+    (fLoc === "ALL" || r.location_id === fLoc) &&
+    (fRain === "ALL" || r.rainfall_tier === fRain) &&
+    inTimeWindow(r.hour, fWin)
+  );
+  const dRows = APP_DATA.dailyWeather.filter(r =>
+    (fLoc === "ALL" || r.location_id === fLoc) &&
+    (fRain === "ALL" || r.rainfall_tier === fRain)
+  );
+
+  document.getElementById("filter-meta").textContent = `${fmtNum(hRows.length)} hourly rows | ${fmtNum(dRows.length)} daily weather pairs`;
+
+  // Aggregate by hour (0..23)
+  const byHour = Array.from({ length: 24 }, (_, h) => ({ hour: h, veh: 0, spdSum: 0, n: 0 }));
+  const byLoc = {};
+  let totalVeh = 0, spdTotal = 0;
+
+  for (const r of hRows) {
+    byHour[r.hour].veh += r.total_vehicles;
+    byHour[r.hour].spdSum += r.avg_speed_kmph;
+    byHour[r.hour].n += 1;
+    totalVeh += r.total_vehicles;
+    spdTotal += r.avg_speed_kmph;
+
+    if (!byLoc[r.location_id]) {
+      byLoc[r.location_id] = { id: r.location_id, name: r.location_name, veh: 0, spdSum: 0, n: 0, hourVeh: Array(24).fill(0) };
+    }
+    byLoc[r.location_id].veh += r.total_vehicles;
+    byLoc[r.location_id].spdSum += r.avg_speed_kmph;
+    byLoc[r.location_id].n += 1;
+    byLoc[r.location_id].hourVeh[r.hour] += r.total_vehicles;
+  }
+
+  const avgSpeed = hRows.length ? +(spdTotal / hRows.length).toFixed(1) : 0;
+  const peakH = byHour.reduce((best, cur) => cur.veh > best.veh ? cur : best, byHour[0]);
+
+  // Build Location KPI summaries with Accidents (scaled cleanly if filtered)
+  const locList = Object.values(byLoc).map(l => {
+    const acc = APP_DATA.locAccidents[l.id] || { total: 0, casualties: 0, high: 0, med: 0, low: 0 };
+    const rainSum = dRows.filter(d => d.location_id === l.id).reduce((s, d) => s + d.total_rainfall_mm, 0);
+    const lPeak = l.hourVeh.indexOf(Math.max(...l.hourVeh));
+    const per10k = l.veh > 0 ? +((acc.total * 10000) / l.veh).toFixed(2) : 0;
+    return {
+      ...l,
+      avgSpd: +(l.spdSum / l.n).toFixed(1),
+      peakHour: lPeak,
+      accTotal: acc.total,
+      casualties: acc.casualties,
+      high: acc.high,
+      med: acc.med,
+      low: acc.low,
+      per10k,
+      rainTotal: +rainSum.toFixed(1)
+    };
+  }).sort((a, b) => b.per10k - a.per10k);
+
+  const totAcc = locList.reduce((s, l) => s + l.accTotal, 0);
+  const totCas = locList.reduce((s, l) => s + l.casualties, 0);
+  const totHigh = locList.reduce((s, l) => s + l.high, 0);
+  const highPct = totAcc ? Math.round((totHigh * 100) / totAcc) : 0;
+  const topRisk = locList[0];
+
+  // 1. KPI Strip
+  const kpis = [
+    ["Total Vehicles", fmtNum(totalVeh), `${locList.length} active corridors`, "var(--chart-1)"],
+    ["City Avg Speed", `${avgSpeed} km/h`, avgSpeed < 36 ? "Congested corridor flow" : "Moderate flow", "var(--chart-2)"],
+    ["Total Accidents", fmtNum(totAcc), `${fmtNum(totCas)} total casualties`, "var(--warning)"],
+    ["High-Severity Share", `${highPct}%`, `${totHigh} High severity events`, "var(--error)"],
+    ["Peak Rush Hour", `${String(peakH.hour).padStart(2, "0")}:00`, `${fmtNum(peakH.veh)} vehicles in window`, "var(--primary)"],
+    ["Top Risk / 10k Veh", topRisk ? topRisk.per10k.toFixed(2) : "0.00", topRisk ? topRisk.name : "N/A", "var(--chart-5)"]
+  ];
+  document.getElementById("kpi-strip").innerHTML = kpis.map(([lbl, val, sub, clr]) => `
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+      <div class="text-xs text-[var(--muted-foreground)] font-medium">${esc(lbl)}</div>
+      <div class="text-xl font-bold tabular-nums" style="color:${clr}">${esc(val)}</div>
+      <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(sub)}</div>
+    </div>
+  `).join("");
+
+  // 2. Hourly SVG Combo Chart
+  renderHourlySvg(byHour);
+
+  // 3. Risk Leaderboard Bars
+  const maxRisk = Math.max(1, ...locList.map(l => l.per10k));
+  document.getElementById("risk-bars").innerHTML = locList.map((l, idx) => {
+    const pct = Math.round((l.per10k / maxRisk) * 100);
+    const hiW = l.accTotal ? (l.high / l.accTotal) * 100 : 0;
+    const mdW = l.accTotal ? (l.med / l.accTotal) * 100 : 0;
+    const lwW = l.accTotal ? (l.low / l.accTotal) * 100 : 0;
+    return `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-xs gap-2">
+          <span class="font-semibold truncate">#${idx + 1} ${esc(l.name)}</span>
+          <span class="font-bold tabular-nums shrink-0" style="color:var(--warning)">${l.per10k.toFixed(2)} / 10k</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+          <div class="h-full rounded-full flex overflow-hidden" style="width:${pct}%">
+            <div style="width:${hiW}%;background:var(--error)" title="High: ${l.high}"></div>
+            <div style="width:${mdW}%;background:var(--warning)" title="Medium: ${l.med}"></div>
+            <div style="width:${lwW}%;background:var(--success)" title="Low: ${l.low}"></div>
+          </div>
+        </div>
+        <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+          <span>${fmtNum(l.veh)} vehicles</span>
+          <span>H:${l.high} · M:${l.med} · L:${l.low}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // 4. Weather Scatter + Correlation
+  const corr = pearson(dRows.map(d => d.total_rainfall_mm), dRows.map(d => d.avg_speed_kmph));
+  document.getElementById("corr-pill").textContent = corr === null ? "Insufficient Days" : `Pearson r = ${corr}`;
+  renderScatterCanvas(dRows);
+
+  // 5. Rainfall Tiers
+  const tiers = ["No Rain", "Light Rain", "Heavy Rain"].map(t => {
+    const sub = dRows.filter(d => d.rainfall_tier === t);
+    const avgV = sub.length ? Math.round(sub.reduce((s, x) => s + x.total_vehicles, 0) / sub.length) : 0;
+    const avgS = sub.length ? +(sub.reduce((s, x) => s + x.avg_speed_kmph, 0) / sub.length).toFixed(1) : 0;
+    return { tier: t, days: sub.length, avgV, avgS };
+  });
+  const maxTierSpd = Math.max(1, ...tiers.map(t => t.avgS));
+  document.getElementById("rain-tiers").innerHTML = tiers.map((t, i) => {
+    const color = i === 0 ? "var(--success)" : (i === 1 ? "var(--warning)" : "var(--error)");
+    return `
+      <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold" style="color:${color}">${esc(t.tier)}</span>
+          <span class="text-[var(--muted-foreground)]">${t.days} location-days</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div><span class="text-[var(--muted-foreground)]">Avg Daily Vehicles:</span> <strong class="tabular-nums">${fmtNum(t.avgV)}</strong></div>
+          <div><span class="text-[var(--muted-foreground)]">Avg Speed:</span> <strong class="tabular-nums">${t.avgS} km/h</strong></div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden">
+          <div class="h-full rounded-full" style="width:${Math.round((t.avgS / maxTierSpd) * 100)}%;background:${color}"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // 6. Location Table
+  document.getElementById("loc-table").innerHTML = locList.map((l, idx) => {
+    const selected = fLoc === l.id;
+    return `
+      <tr class="cursor-pointer transition-colors hover:bg-[var(--content)] ${selected ? "bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]" : ""}" data-loc-row="${esc(l.id)}">
+        <td class="p-3 font-bold tabular-nums">#${idx + 1}</td>
+        <td class="p-3"><div class="font-semibold">${esc(l.name)}</div><div class="text-xs text-[var(--muted-foreground)]">${esc(l.id)}</div></td>
+        <td class="p-3 tabular-nums">${fmtNum(l.veh)}</td>
+        <td class="p-3 tabular-nums">${l.avgSpd} km/h</td>
+        <td class="p-3 tabular-nums">${String(l.peakHour).padStart(2, "0")}:00</td>
+        <td class="p-3 tabular-nums">${l.accTotal}</td>
+        <td class="p-3 tabular-nums" style="color:var(--error)">${l.high}</td>
+        <td class="p-3 font-bold tabular-nums">${l.per10k.toFixed(2)}</td>
+        <td class="p-3 tabular-nums">${l.rainTotal} mm</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.querySelectorAll("[data-loc-row]").forEach(tr => tr.addEventListener("click", () => {
+    const sel = document.getElementById("f-loc");
+    sel.value = sel.value === tr.dataset.locRow ? "ALL" : tr.dataset.locRow;
+    renderMobility();
+  }));
+}
+
+function renderHourlySvg(byHour) {
+  const svg = document.getElementById("svg-hourly");
+  const tip = document.getElementById("tip-hourly");
+  const W = 680, H = 260, pad = { t: 18, r: 46, b: 32, l: 54 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const maxVeh = Math.max(100, ...byHour.map(d => d.veh));
+  const maxSpd = 70;
+  const bw = iw / 24;
+
+  let out = "";
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (ih * i) / 4;
+    const vLbl = Math.round(maxVeh * (1 - i / 4));
+    const sLbl = Math.round(maxSpd * (1 - i / 4));
+    out += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />`;
+    out += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${vLbl >= 1000 ? (vLbl / 1000).toFixed(1) + "k" : vLbl}</text>`;
+    out += `<text x="${W - pad.r + 8}" y="${y + 4}" text-anchor="start" fill="var(--muted-foreground)" font-size="12">${sLbl}</text>`;
+  }
+
+  let pts = [];
+  byHour.forEach((d, i) => {
+    const avgS = d.n ? +(d.spdSum / d.n).toFixed(1) : 0;
+    const bh = (d.veh / maxVeh) * ih;
+    const x = pad.l + i * bw + 3;
+    const y = pad.t + ih - bh;
+    const cx = pad.l + i * bw + bw / 2;
+    const cy = pad.t + ih - (Math.min(maxSpd, avgS) / maxSpd) * ih;
+    if (d.n > 0) pts.push(`${cx},${cy}`);
+
+    out += `<rect class="hr-bar" data-h="${d.hour}" data-v="${d.veh}" data-s="${avgS}" x="${x}" y="${y}" width="${Math.max(4, bw - 6)}" height="${bh}" rx="3" fill="var(--chart-1)" opacity="0.78" style="cursor:pointer" />`;
+    if (i % 3 === 0) {
+      out += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${String(d.hour).padStart(2, "0")}</text>`;
+    }
+  });
+
+  if (pts.length > 1) {
+    out += `<polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" points="${pts.join(" ")}" />`;
+    byHour.forEach((d, i) => {
+      if (!d.n) return;
+      const avgS = +(d.spdSum / d.n).toFixed(1);
+      const cx = pad.l + i * bw + bw / 2;
+      const cy = pad.t + ih - (Math.min(maxSpd, avgS) / maxSpd) * ih;
+      out += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="var(--chart-2)" />`;
+    });
+  }
+  svg.innerHTML = out;
+
+  svg.querySelectorAll(".hr-bar").forEach(el => {
+    el.addEventListener("mouseenter", e => {
+      tip.innerHTML = `<strong>Hour ${String(el.dataset.h).padStart(2,"0")}:00</strong><br/>Vehicles: ${fmtNum(el.dataset.v)}<br/>Avg Speed: ${el.dataset.s} km/h`;
+      tip.classList.remove("hidden");
+      tip.style.left = Math.min(480, Math.max(12, el.getAttribute("x") - 20)) + "px";
+      tip.style.top = "12px";
+    });
+    el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+  });
+}
+
+function renderScatterCanvas(dRows) {
+  const cvs = document.getElementById("canvas-scatter");
+  const ctx = cvs.getContext("2d");
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const fg = cssVar("--muted-foreground");
+  const bd = cssVar("--border");
+  const cNo = cssVar("--success");
+  const cLight = cssVar("--warning");
+  const cHeavy = cssVar("--error");
+
+  const pad = { l: 48, r: 38, t: 16, b: 34 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const maxR = Math.max(10, ...dRows.map(d => d.total_rainfall_mm));
+  const minS = 15, maxS = 62;
+
+  ctx.strokeStyle = bd;
+  ctx.fillStyle = fg;
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (ih * i) / 4;
+    const spdLbl = Math.round(maxS - ((maxS - minS) * i) / 4);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(spdLbl + " km/h", 2, y + 4);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const x = pad.l + (iw * i) / 4;
+    const rLbl = ((maxR * i) / 4).toFixed(0) + " mm";
+    ctx.fillText(rLbl, x - 12, H - 10);
+  }
+
+  for (const d of dRows) {
+    const x = pad.l + (d.total_rainfall_mm / maxR) * iw;
+    const y = pad.t + ih - ((Math.max(minS, Math.min(maxS, d.avg_speed_kmph)) - minS) / (maxS - minS)) * ih;
+    ctx.fillStyle = d.rainfall_tier === "No Rain" ? cNo : (d.rainfall_tier === "Light Rain" ? cLight : cHeavy);
+    ctx.globalAlpha = 0.82;
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderPipelineTab() {
+  const totRaw = OPS_METRICS.reduce((s, x) => s + x.raw, 0);
+  const totValid = OPS_METRICS.reduce((s, x) => s + x.valid, 0);
+  const totRej = OPS_METRICS.reduce((s, x) => s + x.rejected, 0);
+  const avgPass = +((totValid * 100) / (totValid + totRej)).toFixed(2);
+
+  document.getElementById("ops-kpis").innerHTML = [
+    ["Batch DQ Pass Rate", `${avgPass}%`, "Across Bronze -> Silver gates", "var(--success)"],
+    ["Quarantined Records", fmtNum(totRej), "Isolated in silver.rejected_*", "var(--error)"],
+    ["Auto Loader Checkpoints", "3 Active", "trigger(availableNow=True)", "var(--primary)"],
+    ["Liquid Clustered Tables", "11 Delta", "CDF enabled on Silver", "var(--chart-2)"]
+  ].map(([l, v, s, c]) => `
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+      <div class="text-xs text-[var(--muted-foreground)]">${esc(l)}</div>
+      <div class="text-xl font-bold tabular-nums" style="color:${c}">${esc(v)}</div>
+      <div class="text-xs text-[var(--muted-foreground)]">${esc(s)}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("lineage-nodes").innerHTML = LINEAGE.map(n => {
+    const act = n.id === activeLineage;
+    return `
+      <button data-node="${n.id}" class="text-left p-3 rounded-xl border cursor-pointer transition-colors ${act ? "border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_14%,transparent)]" : "border-[var(--border)] bg-[var(--content)]"}">
+        <div class="text-xs font-bold">${esc(n.title)}</div>
+        <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${esc(n.badge)}</span>
+      </button>
+    `;
+  }).join("");
+
+  document.querySelectorAll("[data-node]").forEach(b => b.addEventListener("click", () => {
+    activeLineage = b.dataset.node;
+    renderPipelineTab();
+  }));
+
+  const sel = LINEAGE.find(x => x.id === activeLineage);
+  document.getElementById("lineage-detail").innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <strong class="text-sm">${esc(sel.title)}</strong>
+      <code class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">${esc(sel.fqn)}</code>
+    </div>
+    <div><strong>Optimization / Pattern:</strong> ${esc(sel.cluster)}</div>
+    <div class="text-[var(--muted-foreground)]">${esc(sel.notes)}</div>
+  `;
+
+  document.getElementById("dq-batch-bars").innerHTML = OPS_METRICS.map(m => `
+    <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-1.5 text-xs">
+      <div class="flex items-center justify-between">
+        <strong class="uppercase">${esc(m.dataset)}</strong>
+        <span class="font-bold" style="color:var(--success)">${Number(m.pass).toFixed(2)}% pass</span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-[var(--background)] overflow-hidden flex">
+        <div style="width:${(m.valid / m.raw) * 100}%;background:var(--success)"></div>
+        <div style="width:${(m.rejected / m.raw) * 100}%;background:var(--error)"></div>
+      </div>
+      <div class="flex flex-wrap justify-between text-[var(--muted-foreground)]">
+        <span>Raw: ${fmtNum(m.raw)} · Dedup: ${fmtNum(m.dedup)}</span>
+        <span>Valid: ${fmtNum(m.valid)} · Rejected: ${m.rejected}</span>
+      </div>
+    </div>
+  `).join("");
+
+  const maxFail = Math.max(1, ...QUARANTINE_RULES.map(r => r.count));
+  document.getElementById("dq-rule-bars").innerHTML = QUARANTINE_RULES.map(r => `
+    <div class="space-y-1 text-xs">
+      <div class="flex justify-between">
+        <span><code class="text-[var(--code-foreground)]">${esc(r.rule)}</code> <span class="text-[var(--muted-foreground)]">(${esc(r.dataset)})</span></span>
+        <strong class="tabular-nums">${r.count}</strong>
+      </div>
+      <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden">
+        <div class="h-full rounded-full" style="width:${(r.count / maxFail) * 100}%;background:var(--error)"></div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("quarantine-table").innerHTML = QUARANTINE_SAMPLES.map(s => `
+    <tr class="hover:bg-[var(--content)]">
+      <td class="p-3 font-semibold uppercase">${esc(s.ds)}</td>
+      <td class="p-3 font-mono">${esc(s.id)}</td>
+      <td class="p-3 font-mono text-[var(--muted-foreground)]">${esc(s.snap)}</td>
+      <td class="p-3">${s.rules.map(rl => `<span class="inline-block mr-1 px-2 py-0.5 rounded-full text-xs border border-[var(--error)] text-[var(--error)]">${esc(rl)}</span>`).join("")}</td>
+      <td class="p-3 font-mono text-[var(--muted-foreground)]">${esc(s.file)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderSqlTab() {
+  document.getElementById("sql-cards").innerHTML = SQL_SNIPPETS.map((q, idx) => `
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold">${esc(q.title)}</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">${esc(q.file)}</span>
+        </div>
+        <button data-copy="${idx}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">Copy SQL</button>
+      </div>
+      <pre class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 overflow-x-auto text-xs font-mono text-[var(--code-foreground)] whitespace-pre">${esc(q.sql)}</pre>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", () => {
+    navigator.clipboard?.writeText(SQL_SNIPPETS[btn.dataset.copy].sql);
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = "Copy SQL", 1200);
+  }));
+}
+
+// Optional real Databricks CSV loader (supports gold_traffic_hourly or gold_location_summary exports)
+document.getElementById("csv-upload").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const lines = ev.target.result.trim().split(/\r?\n/);
+    if (lines.length < 2) return;
+    const cols = lines[0].split(",").map(s => s.trim().replace(/^"|"$/g, ""));
+    const recs = lines.slice(1).map(ln => {
+      const vals = ln.split(",").map(s => s.trim().replace(/^"|"$/g, ""));
+      const obj = {};
+      cols.forEach((c, i) => obj[c] = vals[i]);
+      return obj;
+    });
+    if (cols.includes("hour") && cols.includes("total_vehicles")) {
+      APP_DATA.hourly = recs.map(r => ({
+        location_id: r.location_id || r.location_name,
+        location_name: r.location_name || r.location_id,
+        record_date: r.record_date || "2026-01-01",
+        hour: Number(r.hour) || 0,
+        total_vehicles: Number(r.total_vehicles) || 0,
+        avg_speed_kmph: Number(r.avg_speed_kmph || r.avg_speed) || 0,
+        rainfall_tier: "No Rain",
+        total_rainfall_mm: 0
+      }));
+    } else if (cols.includes("location_id") && cols.includes("total_vehicles")) {
+      APP_DATA.hourly = recs.map(r => ({
+        location_id: r.location_id,
+        location_name: r.location_name || r.location_id,
+        record_date: "Summary",
+        hour: 8,
+        total_vehicles: Number(r.total_vehicles) || 0,
+        avg_speed_kmph: Number(r.avg_speed_kmph || r.avg_speed) || 0,
+        rainfall_tier: "No Rain",
+        total_rainfall_mm: Number(r.total_rainfall_mm) || 0
+      }));
+      APP_DATA.locAccidents = {};
+      APP_DATA.dailyWeather = [];
+      recs.forEach(r => {
+        const tot = Number(r.total_accidents) || 0;
+        const hi = Number(r.high_severity_accidents) || 0;
+        APP_DATA.locAccidents[r.location_id] = { total: tot, casualties: Number(r.total_casualties) || 0, high: hi, med: Math.max(0, tot - hi), low: 0 };
+      });
+    }
+    if (cols.includes("location_id") && cols.includes("total_vehicles")) {
+      const badge = document.getElementById("data-badge");
+      badge.textContent = `Live CSV Loaded: ${file.name}`;
+      badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--success)] text-[var(--success)] bg-[color-mix(in_srgb,var(--success)_14%,transparent)]";
+      document.getElementById("reset-demo").classList.remove("hidden");
+      populateLocationFilter();
+      renderMobility();
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("reset-demo").addEventListener("click", () => {
+  APP_DATA = generateDemoData();
+  const badge = document.getElementById("data-badge");
+  badge.textContent = "Simulated Demo Telemetry (Schema-Matched)";
+  badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--warning)] text-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_14%,transparent)]";
+  document.getElementById("reset-demo").classList.add("hidden");
+  populateLocationFilter();
+  renderMobility();
+});
+
+// Tab switching
+document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".nav-tab").forEach(b => {
+    b.className = "nav-tab px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer";
+  });
+  btn.className = "nav-tab px-4 py-2 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+  ["mobility", "pipeline", "sql"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+  if (btn.dataset.tab === "mobility") renderMobility();
+}));
+
+["f-loc", "f-rain", "f-window"].forEach(id => document.getElementById(id).addEventListener("change", renderMobility));
+window.addEventListener("themechange", renderMobility);
+
+populateLocationFilter();
+renderMobility();
+renderPipelineTab();
+renderSqlTab();
+
+(async function hydrateLocalRun() {
+  try {
+    const res = await fetch("../sample_data/output/dashboard_live.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const live = await res.json();
+    if (!live.hourly || !live.hourly.length) return;
+    APP_DATA = {
+      hourly: live.hourly,
+      dailyWeather: live.dailyWeather || [],
+      locAccidents: live.locAccidents || {},
+    };
+    if (Array.isArray(live.opsMetrics)) OPS_METRICS = live.opsMetrics;
+    if (Array.isArray(live.quarantineRules)) QUARANTINE_RULES = live.quarantineRules;
+    if (Array.isArray(live.quarantineSamples)) QUARANTINE_SAMPLES = live.quarantineSamples;
+    const badge = document.getElementById("data-badge");
+    badge.textContent = "Live Local Pipeline Run Loaded (run_local_demo.py)";
+    badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--success)] text-[var(--success)] bg-[color-mix(in_srgb,var(--success)_14%,transparent)]";
+    populateLocationFilter();
+    renderMobility();
+    renderPipelineTab();
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>

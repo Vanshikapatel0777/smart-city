@@ -1,0 +1,13 @@
+resources:
+  pipelines:
+    smart_city_sdp:
+      name: "[${bundle.target}] Smart City Declarative Pipeline"
+      # Serverless compute scales automatically without managing DLT worker pools
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${var.sdp_schema}
+      configuration:
+        raw_volume_path: ${var.raw_volume_path}
+      libraries:
+        - file:
+            path: ../pipelines/smart_city_sdp.py
